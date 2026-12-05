@@ -13,7 +13,7 @@
 	x-data="cateringConfigurator(@js($categories))"
 	x-on:wpcf7mailsent="reset()">
 
-	<div x-ref="top" class="__card relative overflow-hidden mx-auto w-full max-w-356 bg-primary-800 text-white px-6 py-16 md:pt-26 md:pb-18">
+	<div x-ref="top" class="__card relative overflow-hidden mx-auto w-full max-w-356 bg-primary-800 text-white px-6 py-16 md:pt-26 md:pb-18 mt-20">
 		<img class="__ornament absolute top-20 left-16 w-122 max-w-none h-auto -translate-1/2 -rotate-45 pointer-events-none" src="{{ get_template_directory_uri() }}/resources/images/contact-ornament.svg" alt="" aria-hidden="true">
 		<img class="__ornament absolute top-20 right-16 w-122 max-w-none h-auto translate-x-1/2 -translate-y-1/2 rotate-45 pointer-events-none" src="{{ get_template_directory_uri() }}/resources/images/contact-ornament.svg" alt="" aria-hidden="true">
 

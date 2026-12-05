@@ -5,6 +5,7 @@
 @else
 
 @php($formLayout = empty($g_contact['image']['ID']) && !empty($g_contact['shortcode']))
+@php($pageLayout = !empty($g_contact['image']['ID']))
 
 <section
 	data-gsap-anim="section"
@@ -12,38 +13,49 @@
 	@class([ 'b-contact relative' ,
 	'-spt' => !$formLayout,
 	'is-form' => $formLayout,
+	'is-page' => $pageLayout,
 	$sectionClass=> filled($sectionClass),
 	$section_class => filled($section_class),
 	$background => filled($background) && $background !== 'none',
 	])>
 
-	<div @class(['__wrapper relative', 'c-main -spt' => !$formLayout])>
-		@if (!empty($g_contact['image']['ID']))
-		{{-- Wariant strony kontaktu: zdjęcie z godzinami otwarcia obok karty formularza CF7 (karta tylko z shortcode) --}}
-		<div class="__page-layout">
-			<div class="__content lg:w-7/12">
+	{{-- Wariant strony kontaktu: odstęp górny daje sama sekcja (-spt), bez drugiego -spt na wrapperze (Figma: 104 px) --}}
+	<div @class(['__wrapper relative', 'c-main' => !$formLayout, '-spt' => !$formLayout && !$pageLayout])>
+		@if ($pageLayout)
+		{{-- Wariant strony kontaktu (Figma 83406:21343): zdjęcie z godzinami otwarcia obok karty formularza CF7 (karta tylko z shortcode) --}}
+		<div class="__page-layout flex flex-col gap-10">
+			<div class="__content flex flex-col gap-6 lg:w-7/12">
 				@if (!empty($g_contact['header']))
-				<h1 data-gsap-element="header" class="text-h1 m-header">{{ $g_contact['header'] }}</h1>
+				<h1 data-gsap-element="header" class="text-h1">{{ $g_contact['header'] }}</h1>
 				@endif
 				@if (!empty($g_contact['subheader']))
-				<p data-gsap-element="txt">{{ $g_contact['subheader'] }}</p>
+				<p data-gsap-element="txt" class="text-lg leading-6">{{ $g_contact['subheader'] }}</p>
 				@endif
 			</div>
 
-			<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+			<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
 				<div data-gsap-element="img" class="__img relative flex flex-col justify-end min-h-96 lg:min-h-156 p-10">
 					{!! wp_get_attachment_image($g_contact['image']['ID'], 'large', false, ['class' => 'absolute inset-0 w-full h-full object-cover']) !!}
 					@if (!empty($g_contact['hours']))
-					<div class="__card relative self-start flex flex-col gap-8 bg-white px-10 py-12">
+					{{-- Figma: tytuł text/p-dark (--p-800), godziny text/body (--p-900); kolor na kontenerach, bo .section-dark .__card p ma color: unset --}}
+					<div class="__card relative self-start flex flex-col gap-8 bg-white px-10 py-12 text-primary-800">
 						<p class="text-h5">Godziny otwarcia</p>
-						<p class="text-h6">{!! wp_kses_post($g_contact['hours']) !!}</p>
+						<div class="text-primary-900">
+							<p class="text-h6">{!! wp_kses_post($g_contact['hours']) !!}</p>
+						</div>
 					</div>
 					@endif
 				</div>
 
 				@if (!empty($g_contact['shortcode']))
 				<div data-gsap-element="txt" class="__form relative overflow-hidden bg-primary-800 p-12">
-					{!! do_shortcode($g_contact['shortcode']) !!}
+					{{-- Figma 83406:21382: ornament 488 px obrócony o 45° w prawym górnym narożniku, przycięty przez kartę --}}
+					<img class="__ornament absolute top-14 right-16 w-122 max-w-none h-auto translate-x-1/2 -translate-y-1/2 rotate-45 pointer-events-none" src="{{ get_template_directory_uri() }}/resources/images/contact-ornament.svg" alt="" aria-hidden="true">
+					{{-- Figma __glow 83406:21375: rozmyta elipsa (asset 1456 × 974 px) w trybie overlay nad polami formularza --}}
+					<img class="__glow absolute -top-71 left-1/2 -translate-x-1/2 max-w-none mix-blend-overlay pointer-events-none" src="{{ get_template_directory_uri() }}/resources/images/contact-glow.svg" alt="" aria-hidden="true">
+					<div class="relative z-10">
+						{!! do_shortcode($g_contact['shortcode']) !!}
+					</div>
 				</div>
 				@endif
 			</div>

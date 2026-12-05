@@ -28,7 +28,8 @@
 			font-size: 20px; /* Figma: wartość pola 20px, brak tokenu */
 
 			&::placeholder {
-				color: var(--color-secondary-200);
+				color: rgb(255 255 255 / 0.4); /* biały z niskim kryciem — na tle karty daje jasną czerwień */
+				opacity: 1; /* Firefox domyślnie przygasza placeholder */
 			}
 
 			&:focus {
@@ -125,7 +126,13 @@
 	}
 }
 
-.b-contact.is-form,
+/*--- Wariant strony kontaktu (Figma 83406:21343): tło colors/bg-p-darker (--color-main) z gradientem od góry ---*/
+.b-contact.is-page.section-dark {
+	background: linear-gradient(180deg, #4a090d 0%, rgb(var(--primary) / 0.1) 100%), var(--color-main); /* Figma: #4A090D → #B01620 10%, brak tokenu dla #4A090D */
+}
+
+/* Pola CF7 jak w Figmie — wspólne dla obu wariantów z formularzem (strona główna, strona kontaktu) i konfiguratora cateringu */
+.b-contact,
 .b-catering {
 	.__form {
 		label {
