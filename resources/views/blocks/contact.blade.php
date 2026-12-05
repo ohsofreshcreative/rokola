@@ -4,16 +4,94 @@
 @include('blocks.previews.preview-contact')
 @else
 
+@php($formLayout = empty($g_contact['image']['ID']) && !empty($g_contact['shortcode']))
+
 <section
 	data-gsap-anim="section"
 	@if(!empty($section_id)) id="{{ $section_id }}" @endif
-	@class([ 'b-contact relative -spt' ,
+	@class([ 'b-contact relative' ,
+	'-spt' => !$formLayout,
+	'is-form' => $formLayout,
 	$sectionClass=> filled($sectionClass),
 	$section_class => filled($section_class),
 	$background => filled($background) && $background !== 'none',
 	])>
 
-	<div class="__wrapper c-main relative -spt">
+	<div @class(['__wrapper relative', 'c-main -spt' => !$formLayout])>
+		@if (!empty($g_contact['image']['ID']))
+		{{-- Wariant strony kontaktu: zdjęcie z godzinami otwarcia obok karty formularza CF7 (karta tylko z shortcode) --}}
+		<div class="__page-layout">
+			<div class="__content lg:w-7/12">
+				@if (!empty($g_contact['header']))
+				<h1 data-gsap-element="header" class="text-h1 m-header">{{ $g_contact['header'] }}</h1>
+				@endif
+				@if (!empty($g_contact['subheader']))
+				<p data-gsap-element="txt">{{ $g_contact['subheader'] }}</p>
+				@endif
+			</div>
+
+			<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+				<div data-gsap-element="img" class="__img relative flex flex-col justify-end min-h-96 lg:min-h-156 p-10">
+					{!! wp_get_attachment_image($g_contact['image']['ID'], 'large', false, ['class' => 'absolute inset-0 w-full h-full object-cover']) !!}
+					@if (!empty($g_contact['hours']))
+					<div class="__card relative self-start flex flex-col gap-8 bg-white px-10 py-12">
+						<p class="text-h5">Godziny otwarcia</p>
+						<p class="text-h6">{!! wp_kses_post($g_contact['hours']) !!}</p>
+					</div>
+					@endif
+				</div>
+
+				@if (!empty($g_contact['shortcode']))
+				<div data-gsap-element="txt" class="__form relative overflow-hidden bg-primary-800 p-12">
+					{!! do_shortcode($g_contact['shortcode']) !!}
+				</div>
+				@endif
+			</div>
+		</div>
+		@elseif (!empty($g_contact['shortcode']))
+		{{-- Wariant z formularzem (Figma 83498:11623): karta 1424 px, dane w trzech kolumnach nad formularzem CF7 --}}
+		<div class="__form-layout relative overflow-hidden mx-auto w-full max-w-356 bg-primary-800 text-white px-6 py-16 md:pt-26 md:pb-18">
+			{{-- Figma: ornamenty 488 px obrócone o 45° w górnych narożnikach karty, przycięte przez kartę --}}
+			<img class="__ornament is-left absolute top-20 left-16 w-122 max-w-none h-auto -translate-1/2 -rotate-45 pointer-events-none" src="{{ get_template_directory_uri() }}/resources/images/contact-ornament.svg" alt="" aria-hidden="true">
+			<img class="__ornament is-right absolute top-20 right-16 w-122 max-w-none h-auto translate-x-1/2 -translate-y-1/2 rotate-45 pointer-events-none" src="{{ get_template_directory_uri() }}/resources/images/contact-ornament.svg" alt="" aria-hidden="true">
+			{{-- Figma __glow 83406:20466: rozmyta elipsa (asset 1456 × 974 px) w trybie overlay nad polami formularza.
+			     Bezpośrednio w karcie, żeby mix-blend mieszał się z tłem karty, a nie z przezroczystym kontenerem. --}}
+			<img class="__glow absolute top-0 left-1/2 -translate-x-1/2 max-w-none mix-blend-overlay pointer-events-none" src="{{ get_template_directory_uri() }}/resources/images/contact-glow.svg" alt="" aria-hidden="true">
+
+			<div class="relative z-10 flex flex-col items-center gap-16">
+				@if (!empty($g_contact['header']))
+				<h2 data-gsap-element="header" class="text-h1 text-white text-center">{{ $g_contact['header'] }}</h2>
+				@endif
+
+				<div class="flex flex-col items-center gap-10 w-full max-w-259">
+					<div class="__info grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-38 w-full md:w-240 font-header text-h6 text-white">
+						@if (!empty($g_contact['phone2']) || !empty($g_contact['mail']))
+						<div data-gsap-element="stagger" class="flex flex-col gap-4">
+							@if (!empty($g_contact['phone2']))
+							<a href="tel:{{ str_replace(' ', '', $g_contact['phone2']) }}">{{ $g_contact['phone2'] }}</a>
+							@endif
+							@if (!empty($g_contact['mail']))
+							<a href="mailto:{{ $g_contact['mail'] }}">{{ $g_contact['mail'] }}</a>
+							@endif
+						</div>
+						@endif
+						@if (!empty($g_contact['hours']))
+						<p data-gsap-element="stagger" class="whitespace-pre-line">{!! wp_kses_post($g_contact['hours']) !!}</p>
+						@endif
+						@if (!empty($g_contact['address']))
+						<p data-gsap-element="stagger">{!! wp_kses_post($g_contact['address']) !!}</p>
+						@endif
+					</div>
+
+					<div data-gsap-element="txt" class="__form relative w-full text-left">
+						<div class="relative z-10">
+							{!! do_shortcode($g_contact['shortcode']) !!}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		@else
 		<div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
 
 			<div class="__content flex flex-col gap-6 w-full md:w-9/12">
@@ -77,7 +155,7 @@
 					@if (!empty($g_contact['hours']))
 					<div data-gsap-element="txt" class="__hours flex flex-col">
 						<p>Godziny otwarcia</p>
-						<p>{{ $g_contact['hours'] }}</p>
+						<p>{!! wp_kses_post($g_contact['hours']) !!}</p>
 					</div>
 					@endif
 
@@ -103,35 +181,10 @@
 				</div>
 				@endif
 
-				@if (!empty($departments))
-				<div class="__departments grid grid-cols-1 sm:grid-cols-2 gap-8">
-					@foreach ($departments as $department)
-					<div data-gsap-element="stagger" class="__department flex flex-col gap-2">
-						@if (!empty($department['header']))
-						<span class="__badge radius bg-third text-primary inline-flex items-center gap-2 px-4 py-2 w-max">
-							<span class="w-3 h-3 rounded-full bg-secondary-300 flex items-center justify-center shrink-0">
-								<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" viewBox="0 0 12 12" fill="none">
-									<path d="M2 5.99664C2 5.62846 2.29848 5.32998 2.66667 5.32998H9.33333C9.70153 5.32998 10 5.62846 10 5.99664C10 6.36484 9.70153 6.66331 9.33333 6.66331H2.66667C2.29848 6.66331 2 6.36484 2 5.99664Z" fill="white" />
-									<path d="M6.33817 3.00141C6.59851 2.74106 7.02063 2.74106 7.28097 3.00141L9.802 5.52242C10.0623 5.78278 10.0623 6.20488 9.802 6.46524C9.54167 6.72558 9.11953 6.72558 8.8592 6.46524L6.33817 3.94422C6.07781 3.68388 6.07781 3.26176 6.33817 3.00141Z" fill="white" />
-									<path d="M9.802 5.53478C9.5416 5.27443 9.11953 5.27443 8.85913 5.53478L6.33815 8.05579C6.0778 8.31614 6.0778 8.73825 6.33815 8.9986C6.5985 9.25894 7.02061 9.25894 7.28096 8.9986L9.802 6.47759C10.0623 6.21724 10.0623 5.79513 9.802 5.53478Z" fill="white" />
-								</svg>
-							</span>
-							{{ $department['header'] }}
-						</span>
-						@endif
-						@if (!empty($department['phone']))
-						<a href="tel:{{ str_replace(' ', '', $department['phone']) }}" class="block text-lg">{{ $department['phone'] }}</a>
-						@endif
-						@if (!empty($department['mail']))
-						<a href="mailto:{{ $department['mail'] }}" class="block">{{ $department['mail'] }}</a>
-						@endif
-					</div>
-					@endforeach
-				</div>
-				@endif
 			</div>
 
 		</div>
+		@endif
 	</div>
 
 </section>

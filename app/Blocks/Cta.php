@@ -4,7 +4,6 @@ namespace App\Blocks;
 
 use Log1x\AcfComposer\Block;
 use StoutLogic\AcfBuilder\FieldsBuilder;
-use App\Support\SectionBackgrounds;
 use App\Support\SectionClasses;
 
 class Cta extends Block
@@ -83,24 +82,11 @@ class Cta extends Block
 				'ui_on_text' => 'Tak',
 				'ui_off_text' => 'Nie',
 			])
-			->addTrueFalse('nomt', [
-				'label' => 'Usunięcie marginesu górnego',
-				'ui' => 1,
-				'ui_on_text' => 'Tak',
-				'ui_off_text' => 'Nie',
-			])
 			->addTrueFalse('gap', [
 				'label' => 'Większy odstęp',
 				'ui' => 1,
 				'ui_on_text' => 'Tak',
 				'ui_off_text' => 'Nie',
-			])
-			->addSelect('background', [
-				'label' => 'Kolor tła',
-				'choices' => SectionBackgrounds::choices(),
-				'default_value' => 'none',
-				'ui' => 0, // Ulepszony interfejs
-				'allow_null' => 0,
 			]);
 
 		return $cta;
@@ -122,17 +108,19 @@ class Cta extends Block
 		$fields = [
 			'g_octa' => $g_octa,
 			'form' => (bool) get_field('form'),
+			// Na każdej podstronie wygląd jak na stronie głównej: karta „Rezerwacja wydarzeń” na ciemnym tle, bez górnego marginesu
+			'card' => true,
 
-			'section_id' => get_field('section_id'),
+			'section_id' => get_field('section_id') ?: 'rezerwacja',
 			'section_class' => get_field('section_class'),
 
 			'flip' => (bool) get_field('flip'),
 			'wide' => (bool) get_field('wide'),
-			'nomt' => (bool) get_field('nomt'),
+			'nomt' => true,
 			'gap' => (bool) get_field('gap'),
 			'nolist' => (bool) get_field('nolist'),
 
-			'background' => get_field('background') ?: 'none',
+			'background' => 'section-dark',
 		];
 
 		$fields['sectionClass'] = SectionClasses::fromMap($fields, [
@@ -141,6 +129,7 @@ class Cta extends Block
 			'nomt' => '!mt-0',
 			'gap' => 'wider-gap',
 			'nolist' => 'no-list',
+			'card' => 'is-card',
 		]);
 
 		return $fields;

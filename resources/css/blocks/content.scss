@@ -57,14 +57,35 @@
 		}
 	}
 
-	.__txt p:nth-of-type(1) {
-		font-weight: 500;
+	/* Figma basic/body 16pt: akapity 16/24, odstęp 16 px, jednolity kolor; pogrubienie basic/bold w kolorze marki */
+	.__txt p {
+		font-weight: 400;
+		line-height: 24px;
 	}
 
-	.__txt p:nth-of-type(2) {
-		color: var(--color-primary-400);
-		margin-top: 16px;
+	&:not(.section-dark) .__txt {
+		p {
+			color: var(--color-main);
+		}
+
+		strong {
+			font-weight: 700;
+			color: var(--color-primary);
+		}
 	}
+}
+
+/*--- KSZTAŁT W TLE (Figma 83406:20954: ornament 5870 × 848 px, przesunięty względem środka sekcji) ---*/
+
+.b-content .__bg-shape {
+	top: -40px;
+	left: calc(50% - 1962px);
+}
+
+/*--- NAGŁÓWEK NAD OBRAZEM (Figma 83406:30350: text-secondary na ciemnym tle) ---*/
+
+.b-content.header-top .__head {
+	color: var(--color-secondary);
 }
 
 /*--- BRAK PUNKTATORÓW ---*/
@@ -156,5 +177,82 @@
 		figure, img {
 			height: auto;
 		}
+	}
+}
+/*--- WYSOKOŚĆ ZDJĘCIA (dawniej klasy arbitralne h-[504px] max-h-[504px] w Blade) ---*/
+
+.b-content:not(.is-split) {
+	.__img .__photo {
+		height: 504px;
+		max-height: 504px;
+	}
+}
+
+/*--- WARIANT „NAGŁÓWEK I PRZYCISK W OSOBNEJ KOLUMNIE” (Figma 83406:20255 — sekcja O nas) ---*/
+
+.b-content.is-split {
+	/* Figma: zdjęcie 437 × 517 px, bez zaokrągleń */
+	.__img .__photo {
+		height: 517px;
+	}
+
+	/* Figma 83406:20257: „Rok założenia” + „1968” obrócone o 90° (czytane z góry na dół), tuż przy prawej krawędzi zdjęcia.
+	   Układ i położenie klasami w Blade; brak utility writing-mode w Tailwind. */
+	@media (min-width: 768px) {
+		.__label {
+			writing-mode: vertical-rl;
+		}
+	}
+
+	/* Globalne .text-h6 ustawia line-height poza warstwą Tailwinda */
+	.__caption {
+		line-height: 32px;
+	}
+
+	/* Figma basic/body 16pt: akapity 16/24, odstęp 16 px, jednolity kolor tekstu */
+	.__txt {
+		p,
+		p:nth-of-type(1),
+		p:nth-of-type(2) {
+			font-weight: 400;
+			line-height: 24px;
+			color: var(--color-main);
+			margin: 0 0 16px;
+		}
+
+		p:last-child {
+			margin-bottom: 0;
+		}
+	}
+
+	@media (max-width: 767px) {
+		.__img .__photo {
+			height: auto;
+			aspect-ratio: 437 / 517;
+		}
+	}
+}
+
+/*--- ZDJĘCIE DODATKOWE (Figma 83406:20945: zdjęcie 624 × 520 px, tekst do 456 px) ---*/
+
+@media (min-width: 1024px) {
+	.b-content.has-img2 {
+		.__img .__photo {
+			height: 520px;
+		}
+
+		.__txt {
+			max-width: 456px;
+		}
+	}
+
+	/* Figma 83406:30351: zdjęcie 672 × 364 px */
+	.b-content.header-top .__img .__photo {
+		height: 364px;
+	}
+
+	/* Figma 83406:20973: zdjęcie 320 × 346 px */
+	.b-content.has-label .__img .__photo {
+		height: 346px;
 	}
 }

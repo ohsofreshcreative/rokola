@@ -42,6 +42,39 @@ class ThemeSettings extends Field
 			->addText('email', [
 				'label' => 'Adres E-mail',
 			])
+			->endGroup()
+
+			->addTab('Sekcja Kontakt', ['placement' => 'top'])
+			->addGroup('contact_defaults', [
+				'label' => 'Domyślne dane bloku „Kontakt”',
+				'instructions' => 'Używane na każdej podstronie z blokiem Kontakt; pole wypełnione w bloku nadpisuje wartość stąd.',
+			])
+				->addText('header', ['label' => 'Nagłówek'])
+				->addText('phone2', ['label' => 'Telefon'])
+				->addText('mail', ['label' => 'Adres e-mail'])
+				->addTextarea('hours', [
+					'label' => 'Godziny otwarcia',
+					'rows' => 2,
+					'new_lines' => '',
+				])
+				->addTextarea('address', [
+					'label' => 'Adres',
+					'rows' => 2,
+					'new_lines' => '',
+				])
+				->addText('shortcode', [
+					'label' => 'Formularz (shortcode Contact Form 7)',
+				])
+			->endGroup()
+
+			->addTab('Media społecznościowe', ['placement' => 'top'])
+			->addGroup('socials', ['label' => 'Ikony w stopce (puste pole = brak ikony)'])
+			->addUrl('facebook', [
+				'label' => 'Facebook',
+			])
+			->addUrl('instagram', [
+				'label' => 'Instagram',
+			])
 			->endGroup();
 
 		return [$theme];

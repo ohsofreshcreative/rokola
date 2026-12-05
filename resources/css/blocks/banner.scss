@@ -1,3 +1,11 @@
 .b-banner {
+	/* Figma: kadr zdjęcia (h 284%, top -119%) — widoczny pas poniżej środka zdjęcia */
+	figure img {
+		object-position: center 65%;
+	}
+}
 
+/* Figma: header leży na zdjęciu i zajmuje miejsce nad treścią (header + pt 208 px) — wariant ze zdjęciem doliczają wysokość menu */
+.b-banner.is-image .__wrapper {
+	padding-top: calc(var(--spt) + var(--menu-height)) !important;
 }

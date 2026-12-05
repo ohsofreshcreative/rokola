@@ -10,3 +10,28 @@
 		-webkit-mask-size: 100% 100%;
 	}
 }
+
+/*--- WARIANT KARTY (Figma 83406:20434 — „Rezerwacja wydarzeń”) ---*/
+
+.b-cta.is-card {
+	/* Figma: 120 px nad kartą, karta dochodzi do kolejnej sekcji (bez dolnego odstępu) */
+	padding-top: 120px;
+	padding-bottom: 0;
+	overflow: visible;
+
+	.__card {
+		/* Figma: wewnętrzny cień u dołu karty — inset 0 -10px 24px rgba(0, 0, 0, 0.4) */
+		box-shadow: inset 0 -10px 24px 0 rgb(0 0 0 / 0.4);
+	}
+
+	/* Figma basic/body 18pt: 18/24 */
+	.__txt p {
+		font-size: 18px;
+		line-height: 24px;
+	}
+
+	/* .section-dark nadaje linkom kolor dziedziczony — przycisk w Figmie ma biały tekst */
+	.__card .btn {
+		color: var(--color-white);
+	}
+}

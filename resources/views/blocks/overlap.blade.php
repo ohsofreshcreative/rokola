@@ -37,7 +37,7 @@
 						@endif
 
 						<div class="absolute inset-0 bg-linear-to-t from-main to-transparent"></div>
-						<div class="__box relative z-10 w-full md:w-1/2 p-6 md:p-10 mt-80 mb-0 md:mb-10 mx-0 md:mx-20">
+						<div @class(['__box relative z-10 w-full md:w-1/2 p-6 md:p-10 mt-80 mb-0 md:mb-10', 'mr-auto' => $loop->odd, 'ml-auto' => $loop->even])>
 							<p class="text-h5 text-white">{{ $item['header'] }}</p>
 							<div class="text-white">{!! $item['text'] !!}</div>
 							@if (!empty($item['button']))

@@ -33,6 +33,18 @@ class Reviews extends Block
 			->addGroup('g_reviews', ['label' => ''])
 
 			->addMessage('Edycja', 'Tę zawartość edytujemy klikając w menu panelu administratora "Opinie".')
+			->addWysiwyg('text', [
+				'label' => 'Treść',
+				'tabs' => 'all',
+				'toolbar' => 'full',
+				'media_upload' => true,
+			])
+			->addText('score', ['label' => 'Średnia ocen'])
+			->addText('score_label', ['label' => 'Opis średniej ocen'])
+			->addLink('button', [
+				'label' => 'Przycisk',
+				'return_format' => 'array',
+			])
 			->endGroup()
 
 			/*--- USTAWIENIA BLOKU ---*/
@@ -72,6 +84,7 @@ class Reviews extends Block
 		$fields = [
 			'header'    => get_field('header', 'option'),
 			'r_reviews' => get_field('r_reviews', 'option') ?: [],
+			'g_reviews' => get_field('g_reviews') ?: [],
 
 			'section_id' => get_field('section_id'),
 			'section_class' => get_field('section_class'),

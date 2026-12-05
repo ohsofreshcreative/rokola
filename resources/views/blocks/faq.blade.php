@@ -27,20 +27,20 @@
 		@endif
 		<div data-gsap-element="tabs" class="tabs-wrapper flex flex-col mt-4">
 			@foreach ($r_faq as $item)
-			<div class="tabs rounded-2xl bg-white b-shadow h-max">
-				<input class="tab-check" type="checkbox" name="radio-a" id="check{{ $loop->index }}">
-				<label class="tabs-label flex items-center justify-between" for="check{{ $loop->index }}">
+			<div class="tabs group w-full mb-4 overflow-hidden rounded-2xl bg-white b-shadow h-max">
+				<input class="tab-check peer absolute opacity-0 -z-1" type="checkbox" name="radio-a" id="check{{ $loop->index }}">
+				<label class="tabs-label flex items-center justify-between p-4 mb-0 cursor-pointer" for="check{{ $loop->index }}">
 					<div class="flex items-center gap-4">
 						<p class="!text-lg font-header">{{ $item['title'] }}</p>
 					</div>
-					<span class="__arrow shrink-0 w-6 h-6 rounded-full bg-secondary-300 flex items-center justify-center">
+					<span class="__arrow shrink-0 w-6 h-6 rounded-full bg-secondary-300 flex items-center justify-center transition-transform duration-300 ease-in-out group-has-checked:rotate-45">
 						<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
 							<rect x="0" y="6" width="16" height="4" rx="2" fill="white" />
 							<rect x="6" y="0" width="4" height="16" rx="2" fill="white" />
 						</svg>
 					</span>
 				</label>
-				<div class="tabs-content">
+				<div class="tabs-content max-h-0 overflow-hidden px-6 transition-all duration-300 peer-checked:max-h-300 peer-checked:pb-6">
 					{!! $item['txt'] !!}
 				</div>
 			</div>

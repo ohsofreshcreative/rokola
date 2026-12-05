@@ -1,43 +1,45 @@
 <?php
 
-/*--- CPT - Produkty ---*/
+/*--- CPT - Uroczystości ---*/
+// Klucz `offer` zostaje (używa go blok Slider i pola OfferFields) — zmienione są etykiety i adresy.
 
 add_action('init', function () {
 	register_post_type('offer', [
-		'label'         => 'Oferta',
+		'label'         => 'Uroczystości',
 		'labels'        => [
-			'name'               => 'Oferta',
-			'singular_name'      => 'Oferta',
-			'menu_name'          => 'Oferta',
-			'all_items'          => 'Wszystkie oferty',
+			'name'               => 'Uroczystości',
+			'singular_name'      => 'Uroczystość',
+			'menu_name'          => 'Uroczystości',
+			'all_items'          => 'Wszystkie uroczystości',
 			'add_new'            => 'Dodaj nową',
-			'add_new_item'       => 'Dodaj nową ofertę',
-			'edit_item'          => 'Edytuj ofertę',
-			'new_item'           => 'Nowa oferta',
-			'view_item'          => 'Zobacz ofertę',
-			'view_items'         => 'Zobacz oferty',
-			'search_items'       => 'Szukaj ofert',
-			'not_found'          => 'Nie znaleziono ofert',
-			'not_found_in_trash' => 'Brak ofert w koszu',
-			'parent_item_colon'  => 'Oferta nadrzędna:',
+			'add_new_item'       => 'Dodaj nową uroczystość',
+			'edit_item'          => 'Edytuj uroczystość',
+			'new_item'           => 'Nowa uroczystość',
+			'view_item'          => 'Zobacz uroczystość',
+			'view_items'         => 'Zobacz uroczystości',
+			'search_items'       => 'Szukaj uroczystości',
+			'not_found'          => 'Nie znaleziono uroczystości',
+			'not_found_in_trash' => 'Brak uroczystości w koszu',
+			'parent_item_colon'  => 'Uroczystość nadrzędna:',
 		],
 		'public'        => true,
 		'hierarchical'  => true,
-		'has_archive'   => true,
-		'menu_icon'     => 'dashicons-cart',
+		// Archiwum pod /uroczystosci/ (szablon archive-offer.blade.php — lista z Figmy 83406:21111)
+		'has_archive'   => 'uroczystosci',
+		'menu_icon'     => 'dashicons-calendar-alt',
 		'menu_position' => 20,
 		'supports'      => ['title', 'editor', 'thumbnail', 'excerpt', 'page-attributes'],
 		'show_in_rest'  => true,
-		'rewrite'       => ['slug' => 'oferta', 'with_front' => false],
+		'rewrite'       => ['slug' => 'uroczystosci', 'with_front' => false],
 	]);
 });
 
 add_action('init', function () {
 	register_taxonomy('offer_category', ['offer'], [
-		'label'        => 'Kategorie ofert',
+		'label'        => 'Kategorie uroczystości',
 		'labels'       => [
-			'name'              => 'Kategorie ofert',
-			'singular_name'     => 'Kategoria oferty',
+			'name'              => 'Kategorie uroczystości',
+			'singular_name'     => 'Kategoria uroczystości',
 			'search_items'      => 'Szukaj kategorii',
 			'all_items'         => 'Wszystkie kategorie',
 			'parent_item'       => 'Kategoria nadrzędna',
@@ -51,11 +53,11 @@ add_action('init', function () {
 		'hierarchical' => true,
 		'public'       => true,
 		'show_in_rest' => true,
-		'rewrite'      => ['slug' => 'kategoria-oferty', 'with_front' => false],
+		'rewrite'      => ['slug' => 'kategoria-uroczystosci', 'with_front' => false],
 	]);
 });
 
-// Dodaj kolumnę "Kategoria" na liście ofert w adminie
+// Dodaj kolumnę "Kategoria" na liście uroczystości w adminie
 add_filter('manage_offer_posts_columns', function ($columns) {
 	return [
 		'cb'             => $columns['cb'],

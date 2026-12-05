@@ -1,0 +1,67 @@
+/* Konfigurator cateringu — resources/views/blocks/catering.blade.php.
+   Układ klasami w Blade; tu tylko to, czego nie nadpiszą klasy Tailwinda (globalne style elementów są poza warstwami)
+   oraz elementy z szablonu formularza CF7 zapisanego w bazie (Tailwind ich nie skanuje). */
+.b-catering {
+	/* Globalne ul/li/a mają kolor --text-body — w karcie kolor dziedziczony z kontenera (biały w karcie, ciemny w podsumowaniu) */
+	ul,
+	li,
+	a {
+		color: inherit;
+	}
+
+	h1,
+	h2 {
+		color: inherit;
+	}
+
+	/* Figma header/h6 24/32: globalna typografia nadaje p/div/a font body, więc font-header z kontenera nie dziedziczy się */
+	.__info {
+		line-height: 32px;
+
+		p,
+		a,
+		div {
+			font-family: var(--header);
+			font-weight: 500;
+		}
+	}
+
+	.__summary {
+		ul,
+		li {
+			color: var(--color-main);
+		}
+	}
+
+	/* Krok 2: „Powrót” po lewej, „Wyślij zapytanie” po prawej (znaczniki z szablonu formularza CF7) */
+	.__form {
+		.__actions {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 16px;
+			margin-top: 40px;
+
+			p {
+				display: contents;
+			}
+		}
+
+		.__back {
+			padding: 24px 40px;
+			background: transparent;
+			border-color: var(--color-primary);
+			color: #fff;
+
+			&:hover {
+				background: var(--color-primary);
+				color: #fff;
+			}
+		}
+
+		.__actions input[type='submit'] {
+			margin-top: 0;
+		}
+	}
+}

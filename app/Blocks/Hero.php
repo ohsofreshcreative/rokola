@@ -55,6 +55,19 @@ class Hero extends Block
 				'label' => 'Przycisk #2',
 				'return_format' => 'array',
 			])
+			->addImage('rating_image', [
+				'label' => 'Oceny - grafika (awatary)',
+				'return_format' => 'array',
+				'preview_size' => 'thumbnail',
+			])
+			->addGallery('rating_avatars', [
+				'label' => 'Oceny - awatary',
+				'instructions' => 'Opcjonalne okrągłe zdjęcia nachodzące na siebie (np. awatary gości i logo Google). Mają pierwszeństwo przed grafiką ocen.',
+				'return_format' => 'array',
+				'preview_size' => 'thumbnail',
+				'max' => 6,
+			])
+			->addText('rating_text', ['label' => 'Oceny - tekst'])
 			->endGroup()
 
 			/*--- USTAWIENIA BLOKU ---*/

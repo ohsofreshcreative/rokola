@@ -38,6 +38,20 @@ public $supports = [
 				'return_format' => 'array',
 				'preview_size' => 'thumbnail',
 			])
+			->addImage('image2', [
+				'label' => 'Obraz dodatkowy',
+				'instructions' => 'Opcjonalne mniejsze zdjęcie nachodzące na obraz główny.',
+				'return_format' => 'array',
+				'preview_size' => 'thumbnail',
+			])
+			->addText('label', [
+				'label' => 'Etykieta',
+				'instructions' => 'Opcjonalny krótki napis w osobnej kolumnie obok obrazu.',
+			])
+			->addText('label_caption', [
+				'label' => 'Podpis etykiety',
+				'instructions' => 'Opcjonalny mniejszy tekst nad etykietą (np. „Rok założenia”). Wyświetlany w układzie „Nagłówek i przycisk w osobnej kolumnie”.',
+			])
 			->addText('header', ['label' => 'Nagłówek'])
 			->addWysiwyg('text', [
 				'label' => 'Treść',
@@ -66,6 +80,20 @@ public $supports = [
 			])
 			->addTrueFalse('bgshape', [
 				'label' => 'Kształt w tle',
+				'instructions' => 'Z etykietą: ilustracja talerza pod etykietą. Bez etykiety: ornament na całą szerokość sekcji.',
+				'ui' => 1,
+				'ui_on_text' => 'Tak',
+				'ui_off_text' => 'Nie',
+			])
+			->addTrueFalse('headtop', [
+				'label' => 'Nagłówek nad obrazem',
+				'ui' => 1,
+				'ui_on_text' => 'Tak',
+				'ui_off_text' => 'Nie',
+			])
+			->addTrueFalse('split', [
+				'label' => 'Nagłówek i przycisk w osobnej kolumnie',
+				'instructions' => 'Nagłówek z przyciskami po lewej, obraz z pionową etykietą i tekst wyrównany do dołu po prawej.',
 				'ui' => 1,
 				'ui_on_text' => 'Tak',
 				'ui_off_text' => 'Nie',
@@ -120,6 +148,8 @@ public $supports = [
 			'section_class' => get_field('section_class'),
 
 			'bgshape' => (bool) get_field('bgshape'),
+			'headtop' => (bool) get_field('headtop'),
+			'split' => (bool) get_field('split'),
 			'flip' => (bool) get_field('flip'),
 			'wide' => (bool) get_field('wide'),
 			'nomt' => (bool) get_field('nomt'),
@@ -139,6 +169,8 @@ public $supports = [
 			'nomt' => '!mt-0',
 			'gap' => 'wider-gap',
 			'nolist' => 'no-list',
+			'headtop' => 'header-top',
+			'split' => 'is-split',
 		]);
 
 		return $fields;

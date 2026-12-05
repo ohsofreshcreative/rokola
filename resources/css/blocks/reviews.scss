@@ -1,4 +1,5 @@
 .b-reviews {
+	/* Nadpisanie CSS Swipera (.swiper-slide { height: 100% }) — utility z warstwy Tailwind by przegrały */
 	.swiper {
 		.swiper-wrapper {
 			align-items: stretch;
@@ -6,30 +7,47 @@
 		.swiper-slide {
 			height: auto;
 		}
-		.__img img {
-			width: 56px;
-			height: 56px;
-			max-width: 56px;
-			max-height: 56px;
-			border-radius: 100%;
-			object-fit: cover;
+	}
+
+	/* Układ przed inicjalizacją Swipera (JS i CSS Swipera ładują się dynamicznie) — taki sam jak po
+	   inicjalizacji (slidesPerView 1.2 / 2 / 3, odstęp 32 px), żeby karty nie stały chwilowo jedna pod drugą
+	   i strona nie skakała. Po dodaniu .swiper-initialized układ przejmuje Swiper. */
+	.reviews-swiper:not(.swiper-initialized) {
+		overflow: hidden;
+
+		.swiper-wrapper {
+			display: flex;
+			gap: 32px;
+		}
+
+		.swiper-slide {
+			flex-shrink: 0;
+			width: calc((100% - 6.4px) / 1.2);
+
+			@media (min-width: 768px) {
+				width: calc((100% - 32px) / 2);
+			}
+
+			@media (min-width: 1024px) {
+				width: calc((100% - 64px) / 3);
+			}
 		}
 	}
 
-	.__arrows {
-		width: max-content;
-		right: 0;
-		top: -80px;
+	/* Globalne `b, strong { font-weight: 500 }` w variables.scss nadpisuje utility font-* */
+	.__name {
+		font-weight: 700;
 	}
 }
 
-.line-clamp-6 {
-	display: -webkit-box;
-	-webkit-line-clamp: 6;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
+/* Tło Figmy colors/bg-s-light (#F2EEE7 = --s-100) z odstępem sekcji 120 px — brak wariantu w SectionBackgrounds::choices().
+   Włączane klasą „is-cream” w polu „Dodatkowe klasy CSS”, żeby nie zmieniać innych stron z tym blokiem. */
+.b-reviews.is-cream:not([class*='section-']) {
+	background-color: var(--color-secondary-100);
+	padding: 120px 0;
 }
 
+/* Popup przełączany klasą is-visible z resources/js/blocks/reviews.js */
 .review-popup {
 
 	opacity: 0;

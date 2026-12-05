@@ -1,0 +1,47 @@
+/* charsi:block slug=footer version=3 schema=1 sha=ef24789f719954bb */
+/* Stopka — Figma 83406:20475. Układ klasami w resources/views/sections/footer.blade.php,
+   tu tylko elementy z WordPressa (WYSIWYG adresu, widgety) i nadpisania globalnych stylów widgetów. */
+.l-footer {
+	/* Figma basic/body 16pt: 16/24 — adres z WYSIWYG i linki kontaktowe */
+	.__contact {
+		.__link,
+		.__txt p {
+			font-size: 16px;
+			line-height: 24px;
+			color: #fff;
+		}
+
+		a.__link:hover {
+			color: var(--color-primary-200);
+		}
+	}
+
+	.footer_widget {
+		/* Figma header/h7: 20/26, colors/text-secondary; globalne .text-h6 z before_title ma !important */
+		.widget-title.text-h6 {
+			font-size: 20px !important;
+			line-height: 26px;
+			color: var(--color-secondary);
+		}
+
+		/* Figma: 24 px od tytułu do listy (16 px daje !mb-4 z before_title) */
+		.widget-title + * {
+			margin-top: 8px;
+		}
+
+		/* Figma __menu: 16/24, odstęp 8 px między pozycjami (globalnie .menu ma line-height 2.5rem) */
+		.menu,
+		.textwidget {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			font-size: 16px;
+			line-height: 24px;
+		}
+
+		.textwidget p {
+			margin: 0;
+			color: #fff;
+		}
+	}
+}

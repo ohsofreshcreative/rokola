@@ -1,14 +1,11 @@
 .b-proces {
-
-	.proces-swiper.swiper {
-		width: 100%;
-	}
-
+	/* Klasę swiper-button-disabled nadaje Swiper */
 	.swiper-button-disabled {
 		opacity: 0.5;
 		pointer-events: none;
 	}
 
+	/* Nadpisanie CSS Swipera (.swiper-slide { width: 100%; height: 100% }); szerokości procentowe spoza skali Tailwinda */
 	.proces-swiper .swiper-slide {
 		width: 80%;
 		height: auto;

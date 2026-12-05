@@ -25,6 +25,7 @@ class App extends Composer
 			'logo' => get_field('logo', 'option'),
 			'logo_footer' => get_field('logo_footer', 'option'),
 			'footer_contact' => get_field('footer_contact', 'option'),
+			'socials' => array_filter((array) get_field('socials', 'option')),
 		];
 	}
 

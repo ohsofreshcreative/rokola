@@ -11,6 +11,8 @@ import.meta.glob(['../images/**', '../fonts/**']);
 // Twoje niestandardowe moduły JS
 import './menubar.js';
 import './footer-accordion.js';
+// Komponent Alpine musi być zarejestrowany przed Alpine.start(), więc import statyczny (nie dynamiczny jak bloki niżej)
+import './blocks/catering.js';
 
 /*--- USED ---*/
 
@@ -18,9 +20,10 @@ document.addEventListener('DOMContentLoaded', () => {
   if (document.querySelector('.b-reviews')) import('./blocks/reviews');
   if (document.querySelector('.b-tabs')) import('./blocks/tabs');
   if (document.querySelector('.b-slider')) import('./blocks/slider');
-  if (document.querySelector('.b-values')) import('./blocks/values');
+  if (document.querySelector('.b-events')) import('./blocks/events');
   if (document.querySelector('.b-proces')) import('./blocks/proces');
   if (document.querySelector('.b-overlap')) import('./blocks/overlap');
+  if (document.querySelector('.b-lunch')) import('./blocks/lunch');
 });
 
 /*--- NOT USED ---*/
@@ -273,11 +276,13 @@ function initializeAmeliaBlock($block) {
   fetchData();
 }
 
-// Uruchom logikę dla każdego bloku Amelia na stronie edycji
-acf.addAction('ready_field/name=amelia_service', function($field) {
+// Uruchom logikę dla każdego bloku Amelia na stronie edycji (obiekt `acf` istnieje tylko w edytorze — na froncie rzucał ReferenceError)
+if (typeof window.acf !== 'undefined') {
+  window.acf.addAction('ready_field/name=amelia_service', function($field) {
     const $block = $field.closest('.acf-block-fields');
     if ($block.data('amelia-initialized')) return;
     $block.data('amelia-initialized', true);
     initializeAmeliaBlock($block);
-});
+  });
+}
 

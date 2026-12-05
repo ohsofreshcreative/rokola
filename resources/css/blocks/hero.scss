@@ -1,4 +1,19 @@
 .b-hero {
+	/*--- Figma basic/body 18pt: 18/24 — brak klasy akapitu 18 px w motywie ---*/
+	.__txt {
+		p {
+			font-size: 18px;
+			line-height: 24px;
+			color: var(--color-white);
+		}
+
+		/* „1968 roku” — Figma Manrope Bold w kolorze colors/bg-secondary */
+		strong,
+		b {
+			font-weight: 700;
+			color: var(--color-secondary);
+		}
+	}
 }
 
 .b-hero.hero-about {

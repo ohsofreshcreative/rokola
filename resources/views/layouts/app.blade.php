@@ -55,8 +55,8 @@
 
 	{{-- Fonts --}}
 	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Zalando+Sans+SemiExpanded:ital,wght@0,200..900;1,200..900&family=Zalando+Sans:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
 
 	{{-- Styles --}}
 	@vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -75,7 +75,7 @@
 
 	<div id="app">
 
-		@include('sections.header')
+		@include($headerView ?? 'sections.header')
 
 		@if (function_exists('is_woocommerce') && (is_shop() || is_product_category() || is_product_tag()))
 
@@ -95,7 +95,7 @@
 
 		@endif
 
-		@include('sections.footer')
+		@include($footerView ?? 'sections.footer')
 	</div>
 
 	@php(do_action('get_footer'))

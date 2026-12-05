@@ -26,7 +26,7 @@
 		<div class="swiper slider-standard relative !overflow-visible z-20 mt-14">
 			<div class="swiper-wrapper">
 				@foreach ($slides as $slide)
-				<div class="swiper-slide">
+				<div class="swiper-slide overflow-hidden">
 					<div class="grid grid-cols-1 lg:grid-cols-2 items-center gap-6 h-full">
 						@if (!empty($slide['image_url']))
 						<figure class="relative m-0 h-full min-h-52 overflow-hidden">
@@ -71,7 +71,7 @@
 
 				{{-- Pasek postępu --}}
 				<div class="__progress w-full md:flex-1 h-1 bg-white rounded-full overflow-hidden md:ml-10 order-1 md:order-2">
-					<div class="__progress-fill h-full bg-secondary rounded-full transition-[width] duration-300" style="width: 0%"></div>
+					<div class="__progress-fill w-0 h-full bg-secondary rounded-full transition-all duration-300"></div>
 				</div
 					</div>
 			</div>

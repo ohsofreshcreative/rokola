@@ -39,6 +39,15 @@ class Banner extends Block
 				'toolbar' => 'full', // 'basic', 'full'
 				'media_upload' => true,
 			])
+			->addImage('image', [
+				'label' => 'Obraz w tle',
+				'return_format' => 'array',
+				'preview_size' => 'thumbnail',
+			])
+			->addLink('button', [
+				'label' => 'Przycisk (opcjonalnie)',
+				'return_format' => 'array',
+			])
 			->endGroup()
 
 			/*--- USTAWIENIA BLOKU ---*/

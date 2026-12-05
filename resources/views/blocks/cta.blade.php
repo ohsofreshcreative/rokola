@@ -13,12 +13,45 @@
 	$background => filled($background) && $background !== 'none',
 	])>
 
+	@if ($card)
+	{{-- Wariant karty (Figma 83406:20434 „Rezerwacja wydarzeń”): biała karta 1254 px na ciemnym tle --}}
+	<div class="__wrapper c-main relative">
+		<div class="__card relative mx-auto flex flex-col items-center gap-8 w-full max-w-314 bg-white text-main text-center px-6 pt-16 pb-18">
+			<img
+				src="{{ get_template_directory_uri() }}/resources/images/cta-ornament.svg"
+				alt=""
+				aria-hidden="true"
+				class="__ornament w-82 h-auto" />
+
+			@if (!empty($g_octa['header']) || !empty($g_octa['txt']))
+			<div class="flex flex-col items-center gap-6 w-full">
+				@if (!empty($g_octa['header']))
+				<p data-gsap-element="header" class="text-h1 font-header text-main">{{ $g_octa['header'] }}</p>
+				@endif
+				@if (!empty($g_octa['txt']))
+				<div data-gsap-element="txt" class="__txt w-full max-w-140">{!! $g_octa['txt'] !!}</div>
+				@endif
+			</div>
+			@endif
+
+			@if (!empty($g_octa['button1']))
+			<x-button
+				:href="$g_octa['button1']['url']"
+				:target="$g_octa['button1']['target'] ?: null"
+				variant="secondary"
+				data-gsap-element="btn">
+				{{ $g_octa['button1']['title'] }}
+			</x-button>
+			@endif
+		</div>
+	</div>
+	@else
 	<div class="__wrapper relative overflow-hidden">
 
 		<img
 			src="{{ get_template_directory_uri() }}/resources/images/cta-shape.svg"
 			alt=""
-			class="__shape hidden md:block absolute inset-y-0 right-0 h-full w-auto max-h-[200px] z-0" />
+			class="__shape hidden md:block absolute inset-y-0 right-0 h-full max-h-50 w-auto z-0" />
 
 		@if (!empty($g_octa['image']['url']))
 		<img
@@ -67,6 +100,7 @@
 		</div>
 
 	</div>
+	@endif
 
 </section>
 

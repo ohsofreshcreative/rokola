@@ -21,7 +21,7 @@ const initReviewPopup = (scope = document) => {
   reviewCards.forEach(card => {
     const textElement = card.querySelector('.__txt');
     const moreButton = card.querySelector('.btn-more');
-    const authorElement = card.querySelector('.font-header');
+    const authorElement = card.querySelector('.__name');
 
     if (!textElement || !moreButton || !authorElement) return;
 
@@ -84,6 +84,14 @@ const initReviewsSwiper = (scope = document) => {
       const slideW = swiper.slides[0]?.offsetWidth ?? 0;
       if (!slideW) return;
       const n = swiper.slides.length;
+      // Wszystkie opinie mieszczą się w widoku — bez dodatkowego przesunięcia, żeby Swiper mógł się zablokować (watchOverflow).
+      if (n <= swiper.params.slidesPerView) {
+        if (swiper.params.slidesOffsetAfter !== 0) {
+          swiper.params.slidesOffsetAfter = 0;
+          swiper.update();
+        }
+        return;
+      }
       const gap = swiper.params.spaceBetween;
       const currentMax = n * slideW + (n - 1) * gap - swiper.width;
       const idealLast = (n - 1) * (slideW + gap);
@@ -101,21 +109,30 @@ const initReviewsSwiper = (scope = document) => {
     };
 
     // ... (reszta kodu Swipera pozostaje bez zmian)
+    // Nawigacja (strzałki + pasek postępu) tylko, gdy opinii jest więcej, niż mieści się w widoku.
+    const toggleNav = (swiper) => {
+      const nav = swiperEl.querySelector('.__nav');
+      if (nav) nav.classList.toggle('hidden', swiper.isLocked);
+    };
+
     new Swiper(swiperEl, {
       modules: [Navigation, Pagination],
       slidesPerView: 1.2,
-      spaceBetween: 24,
+      spaceBetween: 32,
+      watchOverflow: true,
       loop: false,
       pagination: { el: swiperEl.querySelector('.swiper-pagination'), clickable: true },
       navigation: { nextEl: swiperEl.querySelector('.__next'), prevEl: swiperEl.querySelector('.__prev') },
       breakpoints: {
-        768: { slidesPerView: 2.5, spaceBetween: 24 },
-        1024: { slidesPerView: 2.5, spaceBetween: 24 },
+        768: { slidesPerView: 2, spaceBetween: 32 },
+        1024: { slidesPerView: 3, spaceBetween: 32 },
       },
       on: {
-        init(swiper) { fixOffset(swiper); updateProgress(swiper); initReviewPopup(swiperEl); },
-        slideChange(swiper) { updateProgress(swiper); initReviewPopup(swiperEl); },
-        resize: fixOffset,
+        init(swiper) { fixOffset(swiper); updateProgress(swiper); toggleNav(swiper); },
+        slideChange(swiper) { updateProgress(swiper); },
+        resize(swiper) { fixOffset(swiper); toggleNav(swiper); },
+        lock: toggleNav,
+        unlock: toggleNav,
       },
     });
   });
@@ -133,6 +150,7 @@ if (window.acf) {
       initReviewsSwiper(node);
       initReviewPopup(node);
     }
+    // Popup podpinany raz: initReviewPopup() na starcie i przy render_block — nie przy każdej zmianie slajdu
   });
 }
 

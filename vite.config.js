@@ -6,11 +6,11 @@ import path from 'path'
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const wpOrigin = env.WP_HOME || 'http://alusteel.local'
+  const wpOrigin = env.WP_HOME || 'http://rokola.local'
 
   return {
     server: {
-      host: 'alusteel.local',
+      host: 'rokola.local',
       port: 6011,
       strictPort: true,
       cors: true,
@@ -22,13 +22,13 @@ export default defineConfig(({ command, mode }) => {
       },
       hmr: {
         protocol: 'ws',
-        host: 'alusteel.local',
+        host: 'rokola.local',
         port: 6011,
       },
     },
 
     base: command === 'build'
-      ? '/wp-content/themes/alusteel/public/build/'
+      ? '/wp-content/themes/rokola/public/build/'
       : '/build/',
 
     plugins: [

@@ -1,791 +1,133 @@
-AGENTS.md
+# AGENTS.md — OhSoFresh | WordPress / Sage 11
+
+> Uniwersalne instrukcje dla Claude Code, Codex i innych agentów pracujących nad stronami WWW oraz sklepami WooCommerce. Ten plik jest szablonem do użycia w **różnych projektach**: nie zakłada określonego motywu, klienta, palety, fontów, bloków, URL-i ani środowiska LocalWP.
+>
+> W Charsi centralny, wersjonowany standard `ohsofresh-sage11` jest głównym źródłem ogólnych reguł. Ten plik uzupełnia go o procedurę wykrywania konwencji konkretnego repozytorium i minimalne zasady na wypadek pracy poza Charsi. Nie kopiuj do briefów pełnych instrukcji standardu.
 
-Wspólne instrukcje dla Codex, GitHub Copilot i Claude Code.
-Edytuj wyłącznie ten plik. CLAUDE.md jest dowiązaniem do AGENTS.md.
+## 1. Zasady nadrzędne
 
-Tworzenie bloków uruchamiaj zwykłą prośbą, np. „Nowy blok quote” z projektem lub screenshotem.
-Nie wymagaj osobnego skilla ani komendy /nowy-blok. Jeśli brakuje nazwy lub projektu nowego bloku,
-zapytaj o brakujące dane. Dalej stosuj anatomię bloku, analizę wzorców i walidację z tego pliku.
-W podsumowaniu wymień zmienione pliki, sprawdzenia i wymagane komendy użytkownika.
+1. **Najpierw sprawdź kod, potem go zmieniaj.** Faktyczny stan repozytorium jest źródłem prawdy dla nazw, ścieżek, klas, integracji, konwencji ACF, tokenów i sposobu budowania. Nie zakładaj ich obecności na podstawie tego szablonu.
+2. **Zachowaj istniejącą architekturę.** Najpierw wykorzystaj komponenty, pola, View Composers, helpery, biblioteki i szablony już obecne w motywie. Nie powielaj rozwiązań ani nie instaluj nowych zależności bez uzasadnienia.
+3. **Figma jest specyfikacją wizualną.** Odwzorowuj układ, proporcje, typografię, kadrowanie i zachowanie elementów możliwie dokładnie, przy użyciu design systemu projektu i standardowych wartości Tailwinda.
+4. **Nie wychodź poza zakres zadania.** Nie wykonuj niepowiązanych refaktorów, zmian wersji zależności, masowego formatowania ani operacji destrukcyjnych.
+5. **Nie udawaj walidacji.** Raportuj tylko faktycznie wykonane testy, build, import, render i Visual QA; jasno wskaż ograniczenia.
+6. **Komunikacja po polsku.** Nazwy techniczne, kod i identyfikatory zgodne z konwencjami repozytorium (domyślnie po angielsku); treści stron zgodne z językiem projektu.
+
+## 2. Centralny standard i hierarchia instrukcji
 
+- **W Charsi:** odczytaj udostępniony centralny standard `ohsofresh-sage11` (moduły dotyczące m.in. Sage, ACF, stylowania, Figmy, importu, WooCommerce, funkcji customowych i Visual QA). Zasady oznaczone jako nienadpisywalne obowiązują niezależnie od projektu.
+- **Instrukcje projektu:** istniejący `AGENTS.md` / `CLAUDE.md`, jeżeli zawierają dodatkowe lokalne reguły, stosuj tylko w zakresie niesprzecznym z regułami nienadpisywalnymi. Nie zmieniaj tych plików automatycznie. Ten szablon można dostosować, dopisując wyłącznie **potwierdzone** fakty danego motywu.
+- **Brief zadania:** określa konkretny cel, frame'y, szablony, podstrony i ścieżki. Nie służy do obchodzenia zasad jakości ani bezpieczeństwa.
+- **Poza Charsi:** jeśli skill `figma-block` lub inny zaufany mechanizm udostępnia centralny standard, załaduj go. Jeśli standardu brakuje, stosuj zasady samodzielne z tego pliku, zgłoś ograniczenie i **nie deklaruj pełnej zgodności z niezaładowanym standardem**.
+- `CLAUDE.md` może odwoływać się do `AGENTS.md` przez `@AGENTS.md` lub dowiązanie. Nie zakładaj, że tak jest; zweryfikuj. Nie twórz drugiej, rozbieżnej kopii instrukcji.
+- Jeśli instrukcje są sprzeczne, zgłoś konkretny konflikt i wybierz bezpieczny wariant. Nie zgaduj uprawnień do wyjątków.
 
-Project overview
+## 3. Tryby pracy
 
-This repository contains a custom WordPress project built with Roots Sage 11.
+**PIXEL PERFECT** — domyślny po wskazaniu frame'a Figmy lub prośbie o gotową implementację. Wymaga analizy projektu, implementacji, danych (gdy są w zakresie), aktualnego renderu i kontroli wizualnej, jeśli środowisko pozwala. Oznacza najwyższą realną zgodność **w granicach tokenów i skali Tailwinda**, nie bezwzględną zgodność co do 1 px.
 
-The project is developed as a custom implementation. Existing code in the repository is the primary source of truth for architecture, conventions, naming, structure, styling, and implementation patterns.
-
-Before implementing anything, inspect the existing project and understand how similar functionality is already implemented.
-
-Do not introduce a new architectural pattern when an established pattern already exists in the repository.
-
-⸻
-
-Repository map
-
-Theme root: `wp-content/themes/bergermann` (Sage 11 + Acorn 5, PHP >= 8.2, namespace `App\` → `app/`).
-
-| Ścieżka | Zawartość |
-|---|---|
-| `app/Blocks/*.php` | 35 bloków ACF Composer (`Log1x\AcfComposer\Block`) |
-| `app/Options/*.php` | strony opcji ACF (`OCta`, `OLogos`, `OReviews`) |
-| `app/Fields/*.php` | grupy pól (`ThemeSettings`, `OfferFields`, `PostCategory`) |
-| `app/Support/SectionClasses.php` | budowanie klas sekcji + lista teł |
-| `app/View/Composers/*.php` | View Composers (`App` działa na `*`) |
-| `app/Walkers/*.php` | walkery menu (desktop + mobile) |
-| `app/setup.php`, `app/filters.php`, `app/post-types.php` | ładowane z `functions.php` przez `collect([...])` |
-| `resources/views/blocks/*.blade.php` | widoki bloków (nazwa = `$slug`) |
-| `resources/views/components/*.blade.php` | `x-button`, `x-picture`, `x-alert`, `x-icon.arrow-up` |
-| `resources/views/sections|partials|layouts` | header/footer/sidebar, partiale, layout `app` |
-| `resources/css/variables.scss` | **cały design system** (~1500 linii) |
-| `resources/css/blocks/*.scss` | styl per blok, importowany w `app.css` |
-| `resources/js/blocks/*.js` | JS per blok, ładowany warunkowo z `app.js` |
-| `public/build/**` | **artefakty builda są w gicie** (patrz „Build i assety") |
-
-Zanim dodasz nową abstrakcję, sprawdź `app/Support/SectionClasses.php` i `resources/css/variables.scss` —
-większość rzeczy tam już jest.
-
-⸻
-
-Komendy
-
-Menedżer pakietów: **yarn** (`.yarnrc.yml`, `nodeLinker: node-modules`). W repo leżą też
-`package-lock.json` i `pnpm-lock.yaml` — są nieaktualne, nie używaj npm ani pnpm i nie aktualizuj tych plików.
-
-```bash
-yarn dev      # Vite dev server: https://bergermann.local:5981 (strictPort, HMR przez ws)
-yarn build    # produkcyjny build do public/build
-```
-
-```bash
-composer install
-wp acorn acf:cache        # przebuduj cache pól ACF po zmianach w app/Blocks|Fields|Options
-wp acorn view:clear       # gdy Blade zwraca stary widok
-```
-
-Node >= 20.
-
-Build (`yarn build`) i komendy Acorn (`wp acorn acf:cache`, `wp acorn view:clear`) uruchamia użytkownik
-samodzielnie — nie wykonuj ich automatycznie. Jeśli zmiana tego wymaga, poinformuj o tym w podsumowaniu
-zamiast odpalać komendę.
-
-Nie uruchamiaj `vendor/bin/pint` na całym repo — w projekcie **nie ma `pint.json`**, więc Pint użyje
-presetu Laravel (4 spacje) i przeformatuje wszystkie pliki PHP, które są pisane **tabami**
-(patrz „Formatowanie i język kodu"). Pint co najwyżej na własnym, nowym pliku.
-
-⸻
-
-Anatomia bloku ACF (najczęstsze zadanie w tym repo)
-
-Nazwa bloku jest zawsze jednowyrazowa, lowercase, bez myślników i podkreśleń — ta sama forma
-w klasie PHP (`About`, `Whyus`, `Paths`), `$slug` (`about`, `whyus`, `paths`), pliku blade
-(`about.blade.php`) i klasie CSS sekcji (`b-about`). Tak jest we wszystkich 35 istniejących blokach.
-
-Nazwy bloku nie wymyślaj samodzielnie — gdy zadanie dotyczy nowego bloku (zwłaszcza na podstawie
-screena/designu), użyj nazwy podanej przez użytkownika w prompcie. Jeśli nazwa nie została podana,
-zapytaj, zamiast zgadywać.
-
-Blok = 2–3 pliki:
-
-1. `app/Blocks/Nazwa.php` — klasa `App\Blocks\Nazwa extends Log1x\AcfComposer\Block`
-2. `resources/views/blocks/nazwa.blade.php` — widok (nazwa pliku = `$slug`)
-3. `resources/css/blocks/nazwa.scss` — **twórz zawsze**, nawet pusty, z gotowym pustym selektorem
-   `.b-<slug> { }` (patrz np. `resources/css/blocks/map.scss`)
-4. `resources/js/blocks/nazwa.js` — opcjonalnie, **musisz** dodać warunkowy import w `resources/js/app.js`
-
-Import nowego pliku scss w `resources/css/app.css` dodawaj zawsze na dole listy pod komentarzem
-`/*-- USED ---*/` i nad `/*-- NOT USED ---*/` (nowy blok jest od razu używany, więc trafia do sekcji
-USED, a nie do listy nieużywanych na dole pliku).
-
-Rejestracja jest automatyczna (ACF Composer skanuje `app/Blocks`) — nie dopisuj bloków ręcznie
-do `functions.php` ani do `ThemeServiceProvider`.
-
-Klasa PHP — obowiązkowy szkielet
-
-Wzorzec referencyjny: `app/Blocks/Hero.php`.
-
-```php
-public $name = 'Hero';          // nazwa widoczna w edytorze
-public $slug = 'hero';          // lowercase, bez spacji; = nazwa pliku blade
-public $category = 'formatting';
-public $mode = 'edit';
-```
-
-W `fields()`:
-
-- `->setLocation('block', '==', 'acf/<slug>')` — zawsze, inaczej pola się nie pokażą,
-- nie dodawaj pola `block-title` ani akordeonu `accordion1` („Treści bloku”); definicję treści zaczynaj od zakładki, zgodnie z istniejącymi blokami. Nie kopiuj tych dwóch pól z bloków, które je zawierają, chyba że użytkownik wyraźnie o nie poprosi,
-- zakładka treści: `->addTab('Elementy', ['placement' => 'top'])`,
-- główne pola w grupie `g_<slug>` (`->addGroup('g_hero', ['label' => ''])` … `->endGroup()`),
-- powtarzalne w repeaterze `r_<slug>` (`'layout' => 'table'`) … `->endRepeater()`,
-- unikaj pól luźnych poza grupą/repeaterem — domyślnie pola idą do grupy albo repeatera, luźne pole
-  tylko gdy naprawdę nie ma co grupować (np. jedno pole `header` przy repeaterze, jak w `Numbers.php`),
-- **gdy blok ma zarówno grupę, jak i repeater — każda dostaje własny Tab**: grupa w pierwszym
-  (`->addTab('Elementy', ['placement' => 'top'])` lub podobnym, np. „Treści"), repeater w kolejnym
-  (np. `->addTab('Kafelki', ['placement' => 'top'])`) — wzorzec widoczny w `About.php`, `Faq.php`,
-  `Cards.php`, `Tabs.php`,
-- **jeśli poza kafelkami jest tylko jeden nagłówek / jedna główna treść, nie rozbijamy tego na osobny tab**;
-  nagłówek i główna sekcja trzymają się w pierwszej zakładce z treściami, a nie w osobnym "Nagłówek" / "Header" tabie,
-  chyba że blok ma naprawdę osobny, dodatkowy układ lub osobną grupę logiczną,
-- **w prostych blokach z nagłówkiem i repeaterem można zwinąć cały układ do jednej grupy `g_<slug>` i umieścić repeater
-  `r_<slug>` wewnątrz tej samej zakładki** — nie tworzymy osobnej zakładki tylko dla nagłówka, gdy nie ma osobnej logiki.
-- **ostatnia zakładka zawsze**: `->addTab('Ustawienia bloku', ['placement' => 'top'])` z polami
-  `section_id`, `section_class`, przełącznikami `flip` / `wide` / `nomt` / `gap` i selectem `background`.
-
-Nagłówek i opis — zawsze ten sam typ pola, niezależnie od tego, czy pole jest w grupie czy w repeaterze:
-- nagłówek zawsze jako zwykły tekst: `->addText('header', ['label' => 'Nagłówek'])`,
-- opis/treść zawsze jako WYSIWYG: `->addWysiwyg('text', ['label' => 'Treść', 'tabs' => 'all', 'toolbar' => 'full', 'media_upload' => true])` —
-  nie używaj `addTextarea` do opisu.
-
-Etykiety pól po polsku, nazwy pól po angielsku. Przełączniki zawsze
-`'ui' => 1, 'ui_on_text' => 'Tak', 'ui_off_text' => 'Nie'`.
-
-Lista teł **wyłącznie** z `\App\Support\SectionClasses::backgroundChoices()` — nigdy nie wpisuj tablicy
-choices ręcznie. Aktualne wartości: `none`, `section-white`, `section-light`, `section-primary`,
-`section-secondary`, `section-gradient`, `section-dark`.
-
-`with()` — obowiązkowy fragment
-
-```php
-'background' => get_field('background') ?: get_field('default_block_background', 'option') ?: 'none',
-
-$fields['sectionClass'] = SectionClasses::fromMap($fields, [
-    'flip' => 'order-flip',
-    'wide' => 'wide',
-    'nomt' => '!mt-0',
-    'gap'  => 'wider-gap',
-    // + mapowania specyficzne dla bloku, np. 'nolist' => 'no-list'
-]);
-```
-
-Fallback na `default_block_background` z opcji motywu jest w 32 z 35 bloków — nowe bloki mają go mieć.
-Booleany rzutuj przez `(bool) get_field(...)`.
-
-Widok Blade — obowiązkowy szkielet
-
-```blade
-<!--- nazwa -->
-
-<section
-	data-gsap-anim="section"
-	@if(!empty($section_id)) id="{{ $section_id }}" @endif
-	@class([ 'b-nazwa relative -smt' ,
-	$sectionClass=> filled($sectionClass),
-	$section_class => filled($section_class),
-	$background => filled($background) && $background !== 'none',
-	])>
-
-	<div class="__wrapper c-main">
-		{{-- treść --}}
-	</div>
-</section>
-```
-
-- klasa główna sekcji: `b-<slug>`,
-- elementy wewnętrzne w konwencji `__nazwa`: `__wrapper`, `__col`, `__top`, `__content`, `__img`,
-  `__card`, `__txt`, `__inside`,
-- `{{ }}` dla tekstu, `{!! !!}` **tylko** dla WYSIWYG,
-- każde opcjonalne pole owinięte w `@if (!empty(...))`.
-
-⸻
-
-Core principle
-
-Istniejący kod jest głównym wzorcem architektury i konwencji. Przed zmianą przeczytaj podobne implementacje, zrozum ich działanie i wykorzystaj istniejące rozwiązania. Nowe podejście wprowadzaj tylko przy braku odpowiedniego wzorca. Rozbieżności instrukcji z kodem oceniaj świadomie; nie kopiuj błędów.
-
-⸻
-
-Technology stack
-
-Projekt może używać WordPress, Sage 11, Acorn, Blade, Tailwind, Vite, ACF Composer, WooCommerce, CF7, Swiper i JavaScript. Przed użyciem sprawdź obecność danej technologii. Nie instaluj zbędnych zależności ani nie zastępuj istniejącej biblioteki bardziej znajomą.
-
-⸻
-
-Before writing code
-
-Przed implementacją sprawdź strukturę repozytorium, Blade, ACF/PHP, komponenty, SCSS i JS. Rozpoznaj nazewnictwo, kontenery, grid, odstępy, breakpointy, typografię, assety, obrazy i przyciski. Dla projektu graficznego znajdź podobny istniejący UI. Nie generuj plików przed analizą.
-
-⸻
-
-Reuse before creation
-
-Wyszukaj i wykorzystaj istniejące komponenty, helpery, tokeny i wzorce: przyciski, nagłówki, kontenery, karty, ikony, formularze, slidery, akordeony, modale, breadcrumbs, menu, obrazy, ACF i responsywność. Nie twórz niemal identycznych wersji.
-
-⸻
-
-Working from screenshots or designs
-
-Screen lub projekt jest specyfikacją: zachowaj układ, hierarchię, proporcje, odstępy, wyrównanie i kadrowanie. Używaj istniejących tokenów oraz ograniczeń sekcji Styling. Nie wymyślaj dekoracji ani nie upraszczaj istotnych szczegółów tylko dla wygody.
-
-⸻
-
-Responsive implementation
-
-Stosuj breakpointy projektu. Z desktopowego projektu wyprowadź logiczny układ mobilny: czytelna hierarchia, brak overflow, naturalne ułożenie kolumn, sensowne odstępy, widoczne CTA i odpowiednie kadrowanie. Nie skaluj wszystkiego proporcjonalnie i nie dodawaj zbędnych breakpointów.
-
-⸻
-
-WordPress
-
-Follow WordPress best practices while respecting the architecture already established by Sage and the repository.
-
-Avoid:
-
-* unnecessary global state,
-* unnecessary queries,
-* hardcoded URLs,
-* hardcoded attachment URLs,
-* hardcoded site-specific paths,
-* duplicated WordPress queries,
-* unnecessary plugin dependencies.
-
-Use existing project helpers and abstractions where available.
-
-Escape output appropriately.
-
-Sanitize user-controlled input appropriately.
-
-Do not modify WordPress core files.
-
-⸻
-
-Sage 11 / Blade
-
-Sprawdź podobne widoki. Używaj istniejących komponentów, partiali i View Composerów. Widoki mają być czytelne, z minimalną logiką biznesową. Nie wprowadzaj konkurencyjnego sposobu przygotowania danych.
-
-⸻
-
-ACF and blocks
-
-Przestrzegaj wzorców istniejących pól: nazw i kluczy, grup, tabów, warunków, wartości domyślnych, rejestracji, podglądów, pobierania danych, obrazów, linków, repeaterów i flexible content. Dodawaj tylko potrzebną edytorowi konfigurację treści; decyzje strukturalne i wizualne pozostaw w kodzie.
-
-⸻
-
-Styling
-
-Use the styling system already established in the project.
-
-### Minimum CSS — Tailwind w Blade jest domyślne
-
-Dodawaj minimalną liczbę klas Tailwind potrzebną do układu i działania. Nie dopisuj klas redundantnych, dekoracyjnych, zbędnych nadpisań ani wariantów „na zapas”. Mniej klas nie oznacza przenoszenia ich do SCSS — najpierw usuń zbędną stylizację, a potrzebny układ zapisz utility classes. Plik SCSS bloku i jego import twórz zawsze, nawet gdy selektor pozostaje pusty.
-
-Nowe bloki implementuj przede wszystkim klasami Tailwind bezpośrednio w widoku Blade. Dotyczy to
-w szczególności:
-
-* `display`, grid i flex,
-* szerokości, wysokości oraz `min-height` / `max-width`,
-* pozycjonowania i `inset`,
-* paddingów, marginesów i gapów,
-* kolorów i podstawowych struktur przestrzennych,
-* kolejności elementów,
-* breakpointów i całego zachowania responsywnego.
-
-Ważne: nie dodawaj niestandardowych klas CSS/SCSS do nowych bloków tylko po to, żeby odwzorować
-screen. Dla mockupów lepiej zrobić prosty układ i zostawić resztę użytkownikowi do dopracowania.
-Nie twórz dekoracyjnych klas typu `__shape`, `__glow`, `__icon`, `__grid` z osobnym SCSS, jeśli nie jest
-to konieczne dla poprawnego działania. Jeśli element dekoracyjny ma być w markupu, dodaj tylko prosty
-semanticzny znacznik bez osobnej stylizacji, a nie cały zestaw customowych klas i reguł.
-
-Nie dodawaj automatycznie `gap-6` do wrapperów treści ani jako jednakowego odstępu między wszystkimi elementami bloku. Odstępy między nagłówkiem, treścią, podpisem i innymi elementami są dobierane indywidualnie przez użytkownika. Nie zastępuj `gap-6` inną arbitralnie wybraną klasą `gap-*`; dodawaj takie odstępy tylko na wyraźną prośbę użytkownika lub zgodnie z ustalonym wzorcem konkretnego układu.
-
-**Zasada absolutnego braku mikro-typografii i klas ozdobnych:**
-Nie dodawaj w szablonie żadnych klas związanych z dokładnym rozmiarem pisma (`text-sm`, `text-xs`, `text-lg`), wagą czcionki (`font-medium`, `font-semibold`, `font-bold`), wysokością linii (`leading-relaxed`, `leading-normal`) czy zaokrągleniami oraz mikromarginesami tekstowymi, jeśli nie zostaniesz o to wyraźnie poproszony. Tworzymy wyłącznie czysty szkielet strukturalny (grid, flex, gap, paddingi sekcji, bordery i kolory tła). Cała typografia i niestandardowy wygląd tekstu są dopracowywane bezpośrednio przez użytkownika we własnym zakresie.
-
-Nie używaj ad-hoc klas typu `min-h-*`, `max-h-*`, `rounded-*`, `rounded-[...]`, `min-h-[...]`,
-`radius-*` (jeśli nie istnieje to w projekcie jako token), chyba że dana klasa jest już zdefiniowana
-w design systemie motywu. W tym repo preferowane są istniejące klasy typu `radius`, `radius-img`,
-`c-main`, `m-header`, `m-btn`, `m-img`, a nie arbitralne wartości na siłę.
-
-Tak samo nie używaj arbitralnych klas typograficznych typu `text-[42px]`, `leading-[1.1]`,
-`font-header`, `text-primary-dark` tam, gdzie projekt nie ma już gotowego tokenu lub wzorca.
-Nie tworzymy nowych klas „na szybko” dla jednego mockupu; jeśli czegoś nie ma w design systemie,
-lepiej zostawić prosty układ i pozwolić użytkownikowi dopracować styl ręcznie.
-
-Plik `resources/css/blocks/<slug>.scss` nadal utwórz i zaimportuj, ale domyślnie zostaw w nim tylko:
-
-```scss
-.b-<slug> {
-}
-```
-
-Nie przenoś klas możliwych do zapisania w Tailwindzie do selektorów `.__wrapper`, `.__content`,
-`.__media`, `.__img`, `.__txt` ani do lokalnych `@media`. Nie twórz w SCSS kompletnego layoutu bloku
-ani jego osobnej implementacji responsywnej.
-
-Custom CSS dodawaj wyłącznie wtedy, gdy jest rzeczywiście niezbędny i nie da się go rozsądnie zapisać
-istniejącymi utility classes. Typowe wyjątki to pseudoelementy, stylowanie HTML generowanego przez
-WYSIWYG lub zewnętrzną wtyczkę oraz złożony selektor niemożliwy do wyrażenia w Blade. Nawet wtedy
-dodaj absolutne minimum deklaracji potrzebnych dla tego wyjątku.
-
-Nie dodawaj zapasowych wariantów, dodatkowych breakpointów, stanów, klas typu `order-flip` ani
-rozbudowanych styli „na przyszłość”, jeśli użytkownik nie poprosił o nie w danym zadaniu. Użytkownik
-samodzielnie rozbuduje później styling, jeśli będzie potrzebny.
-
-Używaj istniejących tokenów i standardowych klas projektu. Wartości arbitralne Tailwinda stosuj tylko
-wtedy, gdy konkretna wartość wynika bezpośrednio z projektu i nie ma odpowiadającego jej tokenu.
-
-⸻
-
-Design tokens
-
-Respect existing design tokens.
-
-Before introducing a new:
-
-* color,
-* font size,
-* spacing value,
-* border radius,
-* shadow,
-* container width,
-* breakpoint,
-
-check whether an equivalent token or convention already exists.
-
-Do not redefine existing tokens locally.
-
-Do not use approximate colors when an appropriate project color already exists.
-
-⸻
-
-JavaScript
-
-Używaj JS tylko gdy potrzebny; preferuj możliwości przeglądarki i rozwiązania projektu. Sprawdź strukturę, podobne funkcje i dostępność bibliotek. Trzymaj skrypty w ich zakresie, bez globalnych zmiennych i wielokrotnej inicjalizacji.
-
-⸻
-
-Third-party libraries
-
-Do not add a dependency without a clear reason.
-
-Before adding one:
-
-* check whether the repository already contains a solution,
-* check whether the browser can handle the functionality natively,
-* evaluate whether the dependency is justified.
-
-If an existing library such as Swiper is already used for the required functionality, reuse it instead of adding another slider library.
-
-⸻
-
-WooCommerce
-
-If WooCommerce is present, preserve WooCommerce compatibility.
-
-Before modifying WooCommerce behavior:
-
-* inspect existing overrides,
-* inspect hooks and filters,
-* inspect Sage/WooCommerce integration,
-* check for project-specific helpers.
-
-Prefer hooks and filters over unnecessarily copying WooCommerce templates.
-
-Only override templates when there is a clear reason.
-
-Do not modify WooCommerce plugin files.
-
-⸻
-
-Forms
-
-When working with forms, inspect the existing form implementation first.
-
-Preserve:
-
-* validation,
-* accessibility,
-* error handling,
-* success states,
-* required fields,
-* spam protection,
-* existing Contact Form 7 conventions where applicable.
-
-Do not create a custom form system if the project already uses Contact Form 7 or another established solution unless explicitly requested.
-
-⸻
-
-Accessibility
-
-New UI should be reasonably accessible by default.
-
-Pay attention to:
-
-* semantic HTML,
-* heading hierarchy,
-* labels,
-* keyboard interaction,
-* focus states,
-* button vs link semantics,
-* alt text handling,
-* ARIA attributes where genuinely necessary,
-* sufficient interactive target sizes.
-
-Do not add ARIA attributes unnecessarily when native HTML semantics already provide the correct behavior.
-
-⸻
-
-Performance
-
-Avoid unnecessary performance regressions.
-
-Pay attention to:
-
-* image sizes,
-* responsive images,
-* lazy loading,
-* unnecessary JavaScript,
-* duplicate queries,
-* expensive loops,
-* unnecessary DOM complexity,
-* unnecessary dependencies.
-
-Use WordPress image functions and existing project image helpers when available instead of hardcoding image URLs.
-
-⸻
-
-Code quality
-
-Kod ma być produkcyjny, czytelny, prosty, utrzymywalny i spójny z projektem. Oddzielaj odpowiedzialności; unikaj nadmiernych abstrakcji, duplikowania logiki i skomplikowanych sztuczek. Nie twórz abstrakcji jednorazowych bez uzasadnienia architektonicznego.
-
-⸻
-
-Naming
-
-Nazwy plików, klas, metod, zmiennych, komponentów, pól ACF i CSS mają odpowiadać konwencjom repozytorium oraz opisywać przeznaczenie. Nie wprowadzaj nowego systemu nazewnictwa.
-
-⸻
-
-Comments
-
-Do not over-comment obvious code.
-
-Comments should explain:
-
-* non-obvious decisions,
-* unusual workarounds,
-* external limitations,
-* important architectural reasoning.
-
-Avoid comments that simply translate the code into English.
-
-⸻
-
-Scope discipline
-
-Realizuj tylko zakres zadania. Bez potrzeby nie refaktoryzuj, nie zmieniaj nazw, zależności, konfiguracji ani formatowania innych plików. Drobne poprawki bezpośrednio związane z zadaniem są dopuszczalne; większe niezwiązane problemy zgłoś.
-
-⸻
-
-Existing functionality
-
-Zachowaj istniejące funkcje i kompatybilność. Przed zmianą współdzielonych komponentów, globalnych styli, JS, hooków WordPress/WooCommerce, ACF lub konfiguracji sprawdź wszystkie zastosowania.
-
-⸻
-
-Assets
-
-Before adding a new asset, inspect existing assets.
-
-Reuse existing:
-
-* icons,
-* SVGs,
-* logos,
-* placeholders,
-* decorative graphics,
-
-when they match the design.
-
-Do not embed large base64 assets directly in templates.
-
-Follow the project's established asset pipeline.
-
-⸻
-
-Icons
-
-Use the icon system already established in the repository.
-
-Do not introduce another icon library simply for one icon.
-
-Do not substitute random icons when a design clearly requires a specific one.
-
-⸻
-
-Content
-
-Do not unnecessarily hardcode editable content into templates.
-
-Determine whether content is:
-
-* global,
-* page-specific,
-* block-specific,
-* structural,
-* dynamic.
-
-Use the same content-management strategy as similar existing elements.
-
-Do not turn every piece of text into an ACF field automatically.
-
-⸻
-
-Handling uncertainty
-
-Rozstrzygaj niejasności na podstawie zadania, projektu, kodu i konwencji. Pytaj tylko o istotne decyzje, których nie da się ustalić z tych źródeł; drobne decyzje podejmuj zgodnie z repozytorium.
-
-⸻
-
-Implementation workflow
-
-Zrozum zadanie → zbadaj repozytorium i podobne implementacje → znajdź elementy do ponownego użycia → wybierz najmniejszą zmianę → zaimplementuj → przejrzyj całość, błędy, responsywność i wpływ na istniejące funkcje. Samo utworzenie plików nie kończy zadania.
-
-⸻
-
-Validation
-
-Wykonuj dostępne, adekwatne kontrole PHP, Blade, JS, importów i formatowania. Raportuj rzeczywiście wykonane sprawdzenia i ograniczenia. Nie uruchamiaj yarn build, yarn dev ani komend Acorn — wykonuje je użytkownik; przypomnij wymagane kroki.
-
-⸻
-
-File creation
-
-Nie twórz zbędnych plików ani nowych struktur katalogów. Najpierw sprawdź, czy zmiana należy do istniejącego pliku lub komponentu. Nowe pliki umieszczaj zgodnie z repozytorium.
-
-⸻
-
-Refactoring
-
-Refactoring is allowed when it directly supports the requested implementation.
-
-Avoid large unsolicited refactors.
-
-If existing code is problematic but unrelated to the current task, leave it alone unless it prevents implementation.
-
-⸻
-
-Design system — używaj tokenów, nie wartości
-
-Wszystko jest w `resources/css/variables.scss` i w bloku `@theme` w `resources/css/app.css`
-(Tailwind v4, konfiguracja CSS-first — `tailwind.config.js` zawiera tylko plugin `forms`,
-nie dopisuj tam kolorów ani spacingu).
-
-**Kontenery** (nie rób własnych `max-w-*`):
-
-W nowych blokach nie dodawaj klas `max-w-*`, `min-h-*`, `leading-normal` ani żadnych klas rozmiaru
-fontu (`text-base`, `text-lg`, `text-xl`, `text-h*` itd.), chyba że użytkownik wyraźnie poprosi
-o konkretną klasę. Nie ograniczaj nimi nagłówków, treści ani wrapperów na podstawie własnych założeń.
-Nie dodawaj też elementom tekstowym klas marginesu (`mt-*`, `mb-*`, `mx-*`, `my-*`, `m-*`) bez
-wyraźnej prośby użytkownika.
-
-| Klasa | Max-width |
-|---|---|
-| `c-main` | 1376px — domyślny wrapper bloku |
-| `c-narrow` | 1176px — węższe treści |
-| `c-wide` / `.wide .c-main` | 100% — tryb `wide` |
-
-**Odstępy sekcji** — nie używaj `mt-*` na `<section>`, tylko: `-smt` / `-spt` / `-smb` / `-spb` (104px),
-oraz `-menu-mt` / `-menu-pt`. Marginesy wewnętrzne: `m-header`, `m-title`, `m-btn`, `m-img`
-(utility zdefiniowane w `app.css`).
-
-**Typografia**: `text-h1` … `text-h7`, `text-big`, `text-gradient`, `font-header` (Poppins) /
-`font-body` (GeneralSans, lokalne `.otf` w `resources/fonts`).
-
-**Kolory**: `--color-primary*` (#00A6DF), `--color-secondary*` (#EB007F), `--color-page`, `--color-bright`,
-skale 50–900 + `-hover` i `-dark`. Nie wpisuj hexów w Blade.
-
-**Obrazy**: klasy rozmiarów `img-xs` (176px) … `img-3xl` (664px), zaokrąglenia `radius` (24px) /
-`radius-img` (32px).
-
-**Przyciski** — wyłącznie przez komponent `x-button`:
-
-```blade
-<x-button :href="$g_hero['button1']['url']" variant="primary" data-gsap-element="btn">
-	{{ $g_hero['button1']['title'] }}
-</x-button>
-```
-
-Dostępne warianty (`.btn-<variant>` w `variables.scss`): `primary`, `secondary`, `white`, `underline`,
-`outline-primary`, `outline-secondary`, `primary-small`, `secondary-small`.
-Grupę przycisków owijaj w `<div class="inline-buttons m-btn">`.
-
-**Zdjęcia** — komponent `x-picture` (art direction przez `<source>`):
-
-```blade
-<x-picture :image="$g_hero['image']" figureClass="__img" class="w-full object-cover" data-gsap-element="img" />
-```
-
-Pola obrazów zawsze `'return_format' => 'array'`, pola linków też `'array'` (`['url']`, `['title']`).
-
-⸻
-
-Animacje GSAP
-
-GSAP + ScrollTrigger ładowane są **z CDN** w `app/setup.php` (`gsap-cdn`, `gsap-st-cdn`) i dostępne
-jako globalne `gsap` / `ScrollTrigger`. Pakiet `gsap` z `package.json` nie jest importowany w `app.js` —
-nie zmieniaj tego bez potrzeby.
-
-Animacje są sterowane atrybutami, nie kodem per blok:
-
-- `data-gsap-anim="section"` na `<section>`,
-- `data-gsap-element="img|header|txt|text|card|btn"` na animowanych elementach,
-- `data-gsap-element="stagger"` + `data-gsap-edit="delay-0.2"` dla animacji kaskadowych.
-
-Nie pisz własnych `gsap.from()` w widoku bloku, jeśli wystarczą te atrybuty.
-
-⸻
-
-JavaScript — stan faktyczny
-
-`resources/js/app.js` ładuje JS bloków **warunkowo**, po obecności klasy bloku w DOM:
-
-```js
-if (document.querySelector('.b-nazwa')) import('./blocks/nazwa');
-```
-
-Dodając JS bloku, dopisz taki warunek — nie importuj modułu bezpośrednio na górze pliku.
-Sliderem w projekcie jest **Swiper 11** (wzorzec: `resources/js/blocks/slider.js`), lightboxem
-**baguetteBox** (`.lightbox-gallery`). Dostępne są też Alpine.js (`window.Alpine`, wystartowany)
-i jQuery. React jest w zależnościach, ale nie jest używany we froncie — nie buduj na nim UI.
-
-Aliasy Vite: `@scripts`, `@styles`, `@fonts`, `@images`.
-
-⸻
-
-Build i assety
-
-`.gitignore` ignoruje `public/*` **z wyjątkiem `public/build/**`** — skompilowane assety są śledzone w gicie.
-Po każdej zmianie w `resources/css` lub `resources/js` przypomnij, że trzeba uruchomić `yarn build`
-i uwzględnić `public/build` w commicie (robi to użytkownik samodzielnie) — inaczej produkcja dostanie
-stary CSS/JS.
-
-`theme.json` w rootcie jest źródłem preprocesowanym; realny `theme.json` powstaje w
-`public/build/assets/theme.json` (podmiana przez filtr `theme_file_path` w `app/setup.php`).
-Nie edytuj pliku w `public/build`.
-
-Pliki `.scss` są importowane z `app.css`. Jeśli build wywali się na SCSS — sprawdź, czy `sass`
-jest zainstalowany; nie ma go obecnie w `devDependencies`.
-
-⸻
-
-Formatowanie i język kodu
-
-- PHP w `app/` jest pisany **tabami** (wszystkie 35 bloków) — trzymaj się tabów, mimo że
-  `.editorconfig` deklaruje spacje. Nie przeformatowuj istniejących plików „przy okazji".
-- Blade / JS / CSS: 2 spacje, LF, końcowy newline, single quotes.
-- Nazwy techniczne (klasy, metody, pola ACF, klasy CSS, pliki) — po angielsku.
-- Etykiety i instrukcje ACF, teksty w adminie, komentarze sekcyjne (`/*--- ... ---*/`) — po polsku,
-  zgodnie z istniejącym kodem.
-
-⸻
-
-WordPress / WooCommerce — stan faktyczny
-
-- CPT: `offer` (slug `oferta`) + taksonomia `offer_category` (`kategoria-oferty`) — `app/post-types.php`.
-- Menu: `primary_navigation`; renderowane walkerami `App\Walkers\DropdownWalker` i `MobileDropdownWalker`.
-- Sidebary: `sidebar-primary`, `sidebar-shop`, `sidebar-footer-1..4`.
-- Komentarze są globalnie wyłączone (`app/setup.php`) — nie dodawaj UI komentarzy.
-- Edytor blokowy ma whitelistę bloków (`allowed_block_types_all` w `functions.php`): wszystkie `acf/*`
-  plus `core/paragraph`, `core/heading`, `core/list`. Nowy blok core trzeba tam świadomie dopuścić.
-- Contact Form 7: `wpcf7_autop_or_not` wyłączone, custom tag `[subsidy_checkboxes]`.
-- Woo: wrappery `woocommerce_output_content_wrapper` są usunięte — layout robi motyw.
-- Opcje globalne: strona `theme-settings` (`App\Fields\ThemeSettings`) + strony `OCta`, `OLogos`, `OReviews`.
-  Dane globalne (logo, dane kontaktowe) są wstrzykiwane do wszystkich widoków przez
-  `App\View\Composers\App` — nie wołaj `get_field(..., 'option')` w Blade, jeśli dane już tam są.
-
-⸻
-
-Znane niespójności — nie „naprawiaj" ich mimochodem, ale nie kopiuj wzorca
-
-Zgłoś je, jeśli wejdą w drogę; samodzielna naprawa tylko wtedy, gdy blokuje zadanie:
-
-- `functions.php` i `ThemeServiceProvider` odwołują się do `App\Blocks\ExampleBlock`, która **nie istnieje**.
-- `app/setup.php` globuje `app/Woo/*.php` — katalog nie istnieje.
-- `app/filters.php` wskazuje `resources/views/patterns/coming-soon.php` — plik nie istnieje
-  (realny pattern to `patterns/woo-coming-soon.php`).
-- `get_pdf_thumbnail_url()` jest zduplikowany w `app/setup.php` i `app/helpers.php` (różne DPI).
-- `resources/views/blocks/posts.php` nie ma rozszerzenia `.blade.php`, choć `app/Blocks/Posts.php`
-  ma `$slug = 'posts'`.
-- `x-picture` używa rozmiarów `img-sm|md|lg|xl`, ale w motywie nie ma żadnego `add_image_size()` —
-  zweryfikuj przed poleganiem na `<source>`.
-- `app.css` definiuje `--color-third-*` na podstawie nieistniejących zmiennych `--third` / `--t-*`.
-- W repo są trzy lockfile'e (yarn / npm / pnpm) — aktualny jest `yarn.lock`.
-
-⸻
-
-Git
-
-Do not rewrite Git history.
-
-Do not force push.
-
-Do not delete branches.
-
-Do not discard unrelated local changes.
-
-Do not commit unrelated files.
-
-Before destructive Git operations, request explicit approval.
-
-If commits are requested, keep them focused and use meaningful commit messages.
-
-⸻
-
-Security
-
-Never expose or commit:
-
-* passwords,
-* API secrets,
-* private keys,
-* access tokens,
-* database credentials,
-* .env secrets,
-* production credentials.
-
-Do not print secrets into logs or responses.
-
-Treat existing secrets found in the repository as sensitive.
-
-W repozytorium są śledzone przez git pliki `key` i `key.pub` — `key` to prywatny klucz OpenSSH
-(prawdopodobnie klucz deploymentu). Nie odczytuj jego zawartości, nie wypisuj jej w odpowiedziach,
-nie kopiuj do innych plików i nie wysyłaj nigdzie. Jeśli zadanie dotyczy deploymentu — zgłoś to
-użytkownikowi zamiast korzystać z klucza.
-
-⸻
-
-Definition of done
-
-Zadanie kończy kompletna, przejrzana implementacja zgodna z projektem, repozytorium, responsywnością i dostępnością. Nie wprowadzaj zbędnych duplikatów ani regresji. Sprawdź składnię i importy w dostępnym zakresie. Nowy blok ma pełne ustawienia i SectionClasses::fromMap(), komponenty x-button/x-picture, sekcyjne odstępy, import SCSS i warunkowy import potrzebnego JS. Przypomnij użytkownikowi o wymaganym acf:cache, yarn build i commicie public/build; nie wykonuj tych komend.
-
-⸻
-
-Final rule
-
-Understand the project before changing the project.
-
-The repository is the source of truth.
-
-When multiple technically correct solutions exist, prefer the solution that looks like it was written by the existing project team.
-
-# Language
-
-Communicate with the user in Polish.
-
-All explanations, summaries, questions, implementation notes, and development-related communication should be written in Polish.
-
-Code must follow the language conventions already established in the repository.
-
-Unless the existing project uses a different convention, use English for:
-- PHP class names,
-- method and function names,
-- variable names,
-- file and directory names,
-- ACF field names and keys,
-- JavaScript identifiers,
-- technical identifiers.
-
-User-facing website content should remain in the language required by the project or provided design.
-
-Do not translate existing code identifiers from English to Polish.
+**QUICK STRUCTURE** — tylko na wyraźną prośbę o szkielet/prototyp. Skup się na strukturze i funkcjonalności, bez dopisywania dekoracji; wszystkie twarde zakazy nadal obowiązują.
+
+Nie potrzebujesz specjalnej komendy do utworzenia bloku. Nazwy pobieraj z polecenia lub ustalonej konwencji; pytaj tylko wtedy, gdy nazwa jest naprawdę niezbędna i nie wynika z kontekstu.
+
+## 4. Obowiązkowe zasady stylowania
+
+- **Zero arbitralnych wartości Tailwinda**, także w `class`, `@class`, `:class`, `@apply` i stringach PHP: bez `gap-[29px]`, `w-[437px]`, `text-[42px]`, `leading-[1.15]`, `bg-[#123456]`, `shadow-[...]`, arbitralnych selektorów typu `[&_ul]:...` itd.
+- **Kolejność:** (1) istniejący komponent/utility motywu → (2) token design systemu → (3) najbliższa standardowa klasa Tailwinda → (4) lokalny CSS/SCSS, gdy potrzebny do złożonego selektora, dekoracji lub integracji i zgodny z projektem.
+- Przykłady: `29px` odstępu → `gap-7` (28 px); `31px` → `gap-8` (32 px); `63px` → `pt-16` (64 px). Nie poprawiaj różnic 1–3 px klasami arbitralnymi.
+- **Kolory i typografia z design systemu.** Przed użyciem sprawdź realną definicję fontów, wag, nagłówków, kontenerów, breakpointów, promieni i palety. Nie zakładaj, że istnieją klasy `text-h1`, `c-main`, `m-header`, `radius` czy token `primary` — użyj ich tylko, gdy faktycznie są zdefiniowane.
+- Nie wpisuj kolorów HEX i inline `style="..."` w nowych widokach Blade, aby obchodzić design system. Zwykłe wartości CSS w SCSS nie są arbitralnymi klasami Tailwinda; preferuj jednak istniejące tokeny i ogranicz kod do potrzebnego zakresu.
+- Nie zmieniaj globalnych tokenów ani współdzielonego komponentu dla jednej sekcji bez analizy wpływu na inne widoki. Brakujący token zgłoś jako propozycję; zmianę globalną wykonaj tylko w zakresie zadania.
+- Nie dodawaj jednolitego `gap-6`, losowych marginesów, dodatkowych ozdobników i breakpointów „na zapas”. Odstępy wynikają z Figmy lub wykrytego wzorca.
+
+## 5. Analiza Figmy przed kodowaniem
+
+1. Odczytaj frame desktop i dostępne mobile/tablet za pomocą Figma MCP/Inspectora. Gdy nie masz dostępu do struktury, poinformuj o ograniczeniu i pracuj tylko na rzeczywiście dostępnych danych.
+2. Zmapuj sekcje, warstwy, Auto Layout, grid, align, wymiary, odstępy, kontenery, komponenty, warianty, teksty, style, obrazy i stany interaktywne.
+3. Porównaj design z istniejącymi komponentami motywu; wybierz ponowne użycie albo najmniejszą niezbędną nową implementację.
+4. Ustal, co jest treścią edytowalną, globalną opcją, danymi CPT/Woo, a co strukturą layoutu. Nie twórz pola ACF dla każdej warstwy Figmy.
+5. Zachowaj prawidłowe proporcje, kadrowanie, `object-fit` i `object-position`. Używaj oryginalnych assetów, jeśli są dostępne.
+6. Dbaj o rzeczywiste fonty, szerokość i zawijanie nagłówków. Nie wstawiaj przypadkowych `<br>` w celu wymuszenia łamania wierszy.
+7. Nie upraszczaj projektu tylko dlatego, że łatwiej go zakodować; nie dodawaj niewidocznych w projekcie funkcji lub dekoracji bez uzasadnienia.
+
+## 6. Rozpoznanie konkretnego motywu — przed pierwszą implementacją
+
+Sprawdź i zanotuj w kontekście pracy (bez dopisywania fikcyjnych faktów do pliku):
+
+- lokalizację aktywnego motywu i wersje WordPress/Sage/Acorn/PHP/Node;
+- strukturę `app/Blocks`, `app/Fields`, `app/Options`, `app/View/Composers`, helperów i providerów, **o ile istnieją**;
+- strukturę Blade (`resources/views/blocks`, `components`, `partials`, `sections`, `layouts`) i faktyczne komponenty;
+- `resources/css/app.css`, inne pliki CSS/SCSS, definicje `@theme`, zmienne i tokeny;
+- `resources/js/app.js`, sposób inicjalizacji animacji oraz biblioteki używane rzeczywiście w froncie;
+- konfigurację menu, headera, footera, danych globalnych i mediów;
+- ACF Composer, Gutenberg, rejestrację bloków, podglądy, repeatery oraz sposób pobierania danych;
+- WooCommerce, CPT, taksonomie, hooks/filters, istniejące override'y i rodzaj checkoutu (Classic / Blocks);
+- aktywny menedżer pakietów na podstawie lockfile i konfiguracji; sposób builda, WP-CLI oraz politykę `public/build` w Git.
+
+**Nie zakładaj**, że projekty mają identyczne nazwy bloków, palety, fonty, klasy `-smt`, helper `SectionClasses::fromMap()`, formaty opcji ACF, Swiper/GSAP lub konfigurację LocalWP. Jeżeli istnieją — używaj ich zgodnie z rzeczywistym kodem; jeśli nie — nie twórz pozornej kompatybilności.
+
+## 7. Sage 11, Blade i ACF Composer
+
+- Odwzoruj faktyczne lokalne konwencje nazewnictwa bloków, klas, slugów i plików. Nie narzucaj jednowyrazowych slugów wszystkim projektom, jeśli mają inny standard.
+- Wykorzystaj istniejący mechanizm rejestracji bloków; nie rejestruj ich drugi raz. Sprawdź, czy projekt korzysta z `Log1x\AcfComposer\Block`, `fields()`, `with()` i podglądów edytora.
+- Gdy projekt ma standard kompletnego bloku (PHP + Blade + SCSS + preview + opcjonalny JS), zachowaj go. Jeśli nie ma takiego standardu, utwórz wyłącznie elementy potrzebne do działającej implementacji, zgodnej z architekturą.
+- Jeżeli w projekcie istnieją `SectionClasses::fromMap()`, `SectionBackgrounds::choices()`, wspólny select tła, `x-button`, klasy odstępów i preview ACF — **stosuj je** zgodnie z istniejącymi wzorcami. Nie kopiuj ich implementacji ani nie twórz konkurencyjnych helperów.
+- Grupy ACF i repeatery odwzorowuj według lokalnych wzorców. Rozróżniaj pola treści, linki, obrazy, globalne opcje i dynamiczne dane CPT/Woo. Wykorzystuj poprawne `return_format`, jeśli wymaga tego kod.
+- Zachowaj odpowiedni escaping (`{{ }}` dla tekstów; HTML z WYSIWYG tylko zgodnie z zaufanym, właściwie sanitizowanym źródłem), walidację i obsługę brakujących danych.
+- Podgląd edytora nie powinien niepotrzebnie uruchamiać ciężkich sliderów, map, animacji i zapytań; jeśli motyw ma wzorzec `preview-<slug>.blade.php`, zastosuj go.
+- Nie hardcoduj edytowalnych tekstów, URL-i ani identyfikatorów mediów. Nie dubluj zapytań i nie obchodź istniejących View Composerów.
+
+## 8. Header, footer, CPT i WooCommerce
+
+- **Header/footer:** realizuj według istniejących partiali, menu, walkerów i globalnych opcji. Korzystaj z osobnych frame'ów, jeżeli użytkownik je przypisał; obsłuż stany desktop/mobile i interakcje.
+- **CPT:** archiwa, taksonomie i single muszą korzystać z dynamicznych danych WordPress. Jeden szablon może obsługiwać wiele wpisów lub terminów o wspólnym układzie. Nie koduj zawartości konkretnego przykładowego wpisu na sztywno.
+- **WooCommerce:** rozpoznaj Classic Templates vs WooCommerce Blocks i istniejącą integrację motywu. Uwzględnij produkt prosty/wariantowy, sklep i kategorie, filtry, sortowanie, paginację, koszyk, checkout, thank-you, konto klienta i jego podwidoki w zakresie zadania.
+- Preferuj istniejące hooks/filters i integracje; override szablonu stosuj, gdy jest potrzebny do designu i kompatybilny z wersją Woo. **Nie modyfikuj plików wtyczki ani logiki zamówień/płatności tylko dla wyglądu.**
+- Przy funkcjach customowych (konfiguratory, integracje API, formularze) oddziel frontend od logiki biznesowej. Zabezpiecz dane wejściowe, nonce, uprawnienia, walidację serwerową, przypadki błędów oraz wpływ na koszyk/zamówienia.
+
+## 9. WP-CLI, treści i media
+
+- Gdy zadanie obejmuje gotową podstronę, po implementacji kodu uzupełnij wymagane treści i media przez istniejący importer/warstwę WP-CLI projektu, **o ile masz uprawnienia i aktywne środowisko**.
+- W Charsi korzystaj z importera Charsi; nie uruchamiaj równolegle drugiego importera ze skilla. Poza Charsi możesz użyć istniejącego wrappera WP-CLI po uprzednim sprawdzeniu jego konfiguracji.
+- Dopasuj slugi, hierarchię stron, bloki ACF i źródła dynamiczne. Nie dopisuj payloadów do bloków, które pobierają dane z opcji/CPT/Woo.
+- Zdjęcia fotograficzne przygotowuj jako **JPG**; zachowaj SVG lub inny właściwy format dla grafiki wymagającej wektora/przezroczystości. Używaj biblioteki WordPress, altów i poprawnych rozmiarów obrazów; nie hardcoduj adresów attachmentów.
+- Import powinien być **idempotentny**: przy ponownym uruchomieniu nie powielaj stron ani mediów i nie nadpisuj niepowiązanych ręcznych zmian. Nigdy nie wpisuj na sztywno lokalnego ID strony, socketu MySQL ani ścieżki użytkownika do kodu.
+- Jeśli środowisko lub baza są niedostępne, opisz to w raporcie zamiast deklarować, że treści zostały zaimportowane.
+
+## 10. JavaScript, animacje i responsywność
+
+- Przed dodaniem JS sprawdź istniejący mechanizm modułów, ładowania warunkowego, sliderów, formularzy i animacji. Nie wprowadzaj Reacta czy kolejnej biblioteki, gdy istniejące rozwiązanie wystarcza.
+- Stany hover, focus, mobile menu, rozwijane elementy, formularze, slidery i linki mają działać; projekt wizualny nie zwalnia z obsługi dostępności i klawiatury.
+- Jeśli Figma ma frame mobile, implementuj jego układ oddzielnie. W przeciwnym razie użyj breakpointów motywu, sprawdzając desktop, tablet, mobile, overflow i kadrowanie obrazów.
+- Animacje odtwarzaj tylko wtedy, gdy wynikają z projektu lub zadania. Preferuj obecne rozwiązania (np. atrybuty GSAP) **wyłącznie jeśli faktycznie istnieją**.
+
+## 11. Build, lint i Visual QA
+
+- **W Charsi:** używaj istniejącego pipeline'u: snapshot → analiza → kod → build/lint → render → Visual QA → naprawa. Nie uruchamiaj drugiego silnika `visual.mjs` ani konkurencyjnych importerów podczas zadania Charsi.
+- **Poza Charsi:** korzystaj z komend i skilla wykrytych w repo. Uruchamiaj build i narzędzia tylko w dozwolonym zakresie, nie zakładaj z góry `yarn` ani portu Vite. W QUICK STRUCTURE nie uruchamiaj kosztownych procesów bez potrzeby.
+- Lint obejmuje nowe i zmienione Blade/PHP/SCSS oraz komponenty/partiale/szablony w zakresie danego zadania. Nie naprawiaj dawnych naruszeń w niepowiązanych plikach; nowe naruszenia należy wyeliminować.
+- Podczas Visual QA porównuj screenshot **aktualnego builda** ze źródłowym frame'em o odpowiedniej szerokości. Poprawiaj w kolejności: brakujące elementy i funkcje → struktura, proporcje → typografia i obrazy → odstępy → dekoracje. Nie podawaj nieuzasadnionych procentów zgodności.
+- Liczba prób naprawy wynika z rzeczywistego pipeline'u; **nie narzucaj sztywnego limitu z innego narzędzia**.
+- Przed commitem sprawdź, czy `public/build` jest ignorowane czy śledzone; postępuj zgodnie z polityką repo. Nigdy nie edytuj wygenerowanych assetów ręcznie. Nie commituj bez polecenia.
+- Raport końcowy ma podawać zmienione pliki, wykonane komendy, wynik renderu/QA, rezultat importu oraz niedokończone kontrole i działania użytkownika.
+
+## 12. Git, bezpieczeństwo i zakres zmian
+
+- Nie wykonuj force-push, resetu historii, usuwania branchy, kasowania cudzych zmian, nadpisywania plików z sekretami ani zmian na produkcji bez wyraźnej zgody.
+- Nie odczytuj i nie wypisuj haseł, kluczy prywatnych, tokenów, `.env` ani danych produkcyjnych do logów. Jeżeli znajdziesz podejrzane pliki, zgłoś ryzyko bez kopiowania zawartości.
+- Nie zmieniaj WordPress core i kodu zewnętrznych wtyczek. Przed zmianą wspólnego CSS, JS, menu lub komponentu sprawdź użycia oraz potencjalne regresje.
+- Nie dodawaj nowych plików, helperów i abstrakcji, jeśli można poprawnie rozszerzyć istniejący kod.
+
+## 13. Definition of Done
+
+Praca jest ukończona, gdy w zakresie danego zadania:
+
+- implementacja zgadza się z rzeczywistą architekturą motywu i projektem Figmy;
+- istnieją poprawne dane ACF/WP/CPT/Woo (jeśli zadanie tego wymaga);
+- nie wprowadzono arbitralnych klas Tailwinda ani nowych błędów lintera;
+- elementy interaktywne, responsive i podstawowa dostępność działają;
+- wykonano dostępne kontrole składni, build, render i Visual QA odpowiednio do trybu;
+- żadne istniejące funkcjonalności nie zostały świadomie pominięte lub nadpisane;
+- w raporcie uczciwie wskazano rzeczywiście wykonane kontrole, pozostałe różnice oraz ograniczenia.
+
+**Zasada końcowa:** poznaj standard i kod projektu, wykorzystaj istniejące rozwiązania, odwzoruj Figmę jak najwierniej i nie deklaruj wyników, których nie zweryfikowano.

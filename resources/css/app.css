@@ -8,45 +8,45 @@
 /* Twoje “źródłowe” zmienne RGB */
 :root {
   /* base */
-  --body: 42 63 80; /* #2A3F50 */
+  --body: 27 27 27; /* #1B1B1B */
 
 /* PRIMARY (granat) */
-.primary-check { color:#1A3955;}
---primary: 26 57 85;      /* #1A3955 */
---p-hover: 5 11 17;       /* #050B11 */
+.primary-check { color:#B01620;}
+--primary: 176 22 32;     /* #B01620 */
+--p-hover: 88 11 16;      /* #580B10 */
 
---p-50: 207 230 254;      /* #CFE6FE */
---p-100: 187 214 244;     /* #BBD6F4 */
---p-200: 143 183 226;     /* #8FB7E2 */
---p-300: 106 157 212;     /* #6A9DD4 */
---p-400: 58 108 161;      /* #3A6CA1 */
---p-500: 26 57 85;        /* #1A3955 */
---p-600: 22 48 71;        /* #163047 */
---p-700: 17 38 57;        /* #112639 */
---p-800: 13 29 43;        /* #0D1D2B */
---p-900: 9 19 28;         /* #09131C */
---p-dark: 5 11 17;        /* #050B11 */
---p-bg: 0 21 60; /* #00153C */
+--p-50: 239 208 210;      /* #EFD0D2 */
+--p-100: 229 177 181;     /* #E5B1B5 */
+--p-200: 216 139 144;     /* #D88B90 */
+--p-300: 202 100 106;     /* #CA646A */
+--p-400: 189 61 69;       /* #BD3D45 */
+--p-500: 176 22 32;       /* #B01620 */
+--p-600: 147 18 27;       /* #93121B */
+--p-700: 117 15 21;       /* #750F15 */
+--p-800: 88 11 16;        /* #580B10 */
+--p-900: 59 7 11;         /* #3B070B */
+--p-dark: 35 4 6;         /* #230406 */
+--p-bg: 59 7 11; /* #3B070B */
 
---action: rgb(26, 57, 85);
+--action: rgb(176, 22, 32);
 
 
 /* SECONDARY (brąz) */
-.secondary-check { color:#492D28;}
---secondary: 73 45 40;    /* #492D28 */
+.secondary-check { color:#D8CBB8;}
+--secondary: 216 203 184; /* #D8CBB8 */
 --s-hover: 61 38 33;        /* #0F0908 */
 
---s-50: 227 207 203;      /* #E3CFCB */
---s-100: 217 176 168;     /* #D9B0A8 */
---s-200: 184 141 134;     /* #B88D86 */
---s-300: 148 105 97;      /* #946961 */
---s-400: 118 73 65;       /* #764941 */
---s-500: 73 45 40;        /* #492D28 */
---s-600: 61 38 33;        /* #3D2621 */
---s-700: 49 30 27;        /* #311E1B */
---s-800: 37 23 20;        /* #251714 */
---s-900: 24 15 13;        /* #180F0D */
---s-dark: 15 9 8;         /* #0F0908 */
+--s-50: 247 245 241;      /* #F7F5F1 */
+--s-100: 242 238 231;     /* #F2EEE7 */
+--s-200: 236 229 220;     /* #ECE5DC */
+--s-300: 229 220 208;     /* #E5DCD0 */
+--s-400: 223 212 196;     /* #DFD4C4 */
+--s-500: 216 203 184;     /* #D8CBB8 */
+--s-600: 180 169 153;     /* #B4A999 */
+--s-700: 144 135 123;     /* #90877B */
+--s-800: 108 102 92;      /* #6C665C */
+--s-900: 72 68 61;        /* #48443D */
+--s-dark: 43 41 37;       /* #2B2925 */
 --s-accent: 148 105 97;         /* #946961 */
 
 
@@ -70,18 +70,17 @@
   /* neutrals / fixed backgrounds */
   --text-body: rgb(var(--p-800));
   --gray: #2a3f50;
-  --bg: #F4F9FF;
-  --bg-light: rgb(var(--p-50));
+  --bg: #FAFAFA;
+  --bg-light: rgb(var(--s-100));
   --bg-lighter: rgb(var(--t-100));
   --bg-brand: #002704;
-  --bg-dark: #071622;
-  --bg-navy: #001D51;
+  --bg-dark: #3b070b;
 }
 
 @theme {
   /* base */
   --color-body: rgb(var(--body));
-  --color-main: var(--bg-navy);
+  --color-main: var(--color-primary-900);
   --color-main-light: #10377B;
 
   /* primary */
@@ -171,7 +170,7 @@
 
 /*-- USED ---*/
 @import '../css/blocks/hero.scss';
-@import '../css/blocks/values.scss';
+@import '../css/blocks/events.scss';
 @import '../css/blocks/content.scss';
 @import '../css/blocks/cta.scss';
 @import '../css/blocks/logos.scss';
@@ -185,6 +184,14 @@
 @import '../css/blocks/overlap.scss';
 @import '../css/blocks/proces.scss';
 @import '../css/blocks/contact.scss';
+@import '../css/blocks/catering.scss';
+@import '../css/sections/layout.scss';
+@import '../css/blocks/lunch.scss';
+@import '../css/blocks/menu.scss';
+@import '../css/blocks/news.scss';
+@import '../css/sections/header.scss';
+@import '../css/sections/footer.scss';
+@import '../css/sections/celebrations.scss';
 /*-- NOT USED ---*/
 @import '../css/blocks/accordion.scss';
 @import '../css/blocks/cards.scss';

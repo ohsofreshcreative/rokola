@@ -1,0 +1,7 @@
+/* charsi:block slug=header version=1 schema=1 sha=65243de344223dcb */
+/* Nagłówek: wygląd z Figmy (kolory z tokenów motywu). Treść i układ — resources/views/sections/header.blade.php. */
+.l-header {
+	.nav-primary .nav > li > a {
+		color: var(--color-white);
+	}
+}

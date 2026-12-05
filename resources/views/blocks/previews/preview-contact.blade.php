@@ -17,10 +17,5 @@
 			'image' => $g_contact['image'] ?? null,
 			'flip' => $flip ?? false,
 		]])
-		@include('partials.block-preview-items', [
-			'previewItems' => $departments ?? [],
-			'previewLabel' => 'Działy',
-			'previewTextKey' => 'phone',
-		])
 	</div>
 </div>

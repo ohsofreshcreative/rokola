@@ -25,6 +25,12 @@ add_action('pre_get_posts', function ($q) {
       $q->set('post_type', 'produkty');
     }
   }
+
+  // Lista uroczystości (archiwum i kategoria): wszystkie wpisy na jednej stronie, w kolejności z pola „Kolejność” (menu_order)
+  if ($q->is_post_type_archive('offer') || $q->is_tax('offer_category')) {
+    $q->set('posts_per_page', -1);
+    $q->set('orderby', ['menu_order' => 'ASC', 'title' => 'ASC']);
+  }
 });
 
 
@@ -80,3 +86,37 @@ add_filter('gettext', function ($translated, $text, $domain) {
 add_filter('acf/blocks/default_expanded_editor_button_text', function () {
     return 'Edytuj sekcję';
 });
+/*--- CATERING (CF7) ---*/
+
+/**
+ * [catering-summary] w mailu CF7: pozycje z ukrytego pola catering-order przeliczone cenami ze strony opcji „Catering”.
+ */
+add_filter('wpcf7_special_mail_tags', function ($output, $name, $html) {
+    if ($name !== \App\Support\Catering::SUMMARY_TAG) {
+        return $output;
+    }
+
+    $submission = \WPCF7_Submission::get_instance();
+    $order = $submission ? (string) $submission->get_posted_data(\App\Support\Catering::ORDER_FIELD) : '';
+
+    return \App\Support\Catering::summary($order, (bool) $html);
+}, 10, 3);
+
+/**
+ * Formularz z polem catering-order nie przejdzie bez co najmniej jednej poprawnej pozycji (walidacja po stronie serwera).
+ */
+add_filter('wpcf7_validate', function ($result, $tags) {
+    foreach ($tags as $tag) {
+        if ($tag->name !== \App\Support\Catering::ORDER_FIELD) {
+            continue;
+        }
+
+        $order = isset($_POST[$tag->name]) ? sanitize_text_field(wp_unslash($_POST[$tag->name])) : '';
+
+        if (!\App\Support\Catering::lines($order)) {
+            $result->invalidate($tag, __('Wybierz co najmniej jedną pozycję cateringu.', 'sage'));
+        }
+    }
+
+    return $result;
+}, 10, 2);

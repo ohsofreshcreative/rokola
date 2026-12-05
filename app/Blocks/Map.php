@@ -42,6 +42,27 @@ class Map extends Block
 				'label' => 'Przycisk',
 				'return_format' => 'array',
 			])
+			->addImage('image', [
+				'label' => 'Obraz mapy',
+				'instructions' => 'Wyświetlany, gdy pole „Kod mapy” jest puste.',
+				'return_format' => 'array',
+				'preview_size' => 'thumbnail',
+			])
+			->addRepeater('r_map', [
+				'label' => 'Karty przy mapie',
+				'layout' => 'table',
+				'min' => 0,
+				'max' => 4,
+				'button_label' => 'Dodaj kartę',
+			])
+				->addText('header', ['label' => 'Nagłówek'])
+				->addWysiwyg('text', [
+					'label' => 'Treść',
+					'tabs' => 'all',
+					'toolbar' => 'full',
+					'media_upload' => true,
+				])
+			->endRepeater()
 			->endGroup()
 
 			/*--- USTAWIENIA BLOKU ---*/
@@ -86,6 +107,7 @@ class Map extends Block
 	{
 		$fields = [
 			'g_map' => get_field('g_map'),
+			'cards' => get_field('g_map')['r_map'] ?? [],
 
 			'section_id' => get_field('section_id'),
 			'section_class' => get_field('section_class'),

@@ -1,0 +1,1 @@
+import{r as e,t}from"./swiper-BdM3zUQW.js";(()=>{let n=document.querySelectorAll(`.events-swiper`);n.length&&n.forEach(n=>{new e(n,{modules:[t],grabCursor:!0,slidesPerView:`auto`,spaceBetween:32,navigation:{prevEl:n.closest(`section`).querySelector(`.__prev`),nextEl:n.closest(`section`).querySelector(`.__next`)}})})})();

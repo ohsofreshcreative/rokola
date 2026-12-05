@@ -1,0 +1,34 @@
+/* charsi:block slug=lunch version=1 schema=1 sha=b3e74044bffdeaa8 */
+
+.b-lunch {
+	/* Figma 83406:20275: dekoracyjny ornament w tle, wycentrowany na prawej krawędzi frame'a 1920 px */
+	.__shape {
+		width: 5870px;
+		height: 848px;
+		max-width: none;
+		left: calc(50% + 960px);
+		top: calc(50% - 9.5px);
+		transform: translate(-50%, -50%);
+	}
+
+	/* Slider kart na mobile — ukryty pasek przewijania (brak utility w Tailwind) */
+	.__cards {
+		scrollbar-width: none;
+
+		&::-webkit-scrollbar {
+			display: none;
+		}
+	}
+
+	/* Globalne `li { color }` w variables.scss nadpisuje utility text-*, dlatego kolor zostaje tutaj */
+	.__dishes li {
+		color: var(--color-main);
+	}
+}
+
+/* Figma: tło colors/bg-s-light (#F2EEE7 = --s-100) i odstęp sekcji 120 px.
+   Brak wariantu w SectionBackgrounds::choices() (section-light = --color-third), dlatego domyślne tło bloku. */
+.b-lunch:not([class*='section-']) {
+	background-color: var(--color-secondary-100);
+	padding: 120px 0;
+}

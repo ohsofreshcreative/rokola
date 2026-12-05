@@ -92,9 +92,9 @@ body {
 /*--- !ROOT ---*/
 
 :root {
-	--header: PolySans, sans-serif;
-	--txt: "Zalando Sans SemiExpanded", sans-serif;
-	--btns-font: "Zalando Sans SemiExpanded", sans-serif;
+	--header: "PP Pangaia", sans-serif;
+	--txt: "Manrope", sans-serif;
+	--btns-font: "Manrope", sans-serif;
 	--headings-weight: 700;
 	--txt-weight: 500;
 	--btns-weight: 600;
@@ -253,7 +253,7 @@ body {
 }
 
 .section-light {
-	background: var(--color-third);
+	background: var(--bg-light);
 	padding: 120px 0;
 }
 
@@ -397,10 +397,6 @@ body {
 		color: var(--color-primary-300);
 	}
 
-	a.btn {
-		color: unset;
-	}
-
 	.__card, .__tabs {
 
 		h1,
@@ -461,9 +457,25 @@ body {
 }
 
 @font-face {
-	font-family: 'PolySans';
-	src: url('../fonts/PolySans Bulky Wide.ttf') format('truetype');
-	font-weight: 400;
+	font-family: 'PP Pangaia';
+	src: url('../fonts/PPPangaia-Ultralight.otf') format('opentype');
+	font-weight: 200;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'PP Pangaia';
+	src: url('../fonts/PPPangaia-Medium.otf') format('opentype');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'PP Pangaia';
+	src: url('../fonts/PPPangaia-Bold.otf') format('opentype');
+	font-weight: 700;
 	font-style: normal;
 	font-display: swap;
 }
@@ -668,20 +680,20 @@ h6,
 }
 
 .btn-primary {
-	background-color: var(--color-third);
-	border-color: var(--color-third);
-	color: var(--color-primary);
+	background-color: var(--color-primary);
+	border-color: var(--color-primary);
+	color: #FFF;
 }
 
 .btn-primary:hover {
-	background-color: var(--color-third-hover);
-	border-color: var(--color-third-hover);
+	background-color: var(--color-primary-hover);
+	border-color: var(--color-primary-hover);
 	color: #FFF;
 }
 
 .btn-secondary {
-	background-color: var(--color-secondary-accent);
-	border-color: var(--color-secondary-accent);
+	background-color: #D1B281;
+	border-color: #D1B281;
 	color: #fff;
 }
 

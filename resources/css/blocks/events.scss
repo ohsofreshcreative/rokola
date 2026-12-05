@@ -1,0 +1,61 @@
+.b-events {
+	/* Figma 83406:20345: ilustracja nad prawym górnym rogiem nagłówka, częściowo poza kontenerem (reszta klasami w Blade) */
+	.__shape {
+		left: calc(100% + 15px);
+	}
+
+	/* Figma basic/body 16pt: 16/24 — treść z edytora WYSIWYG */
+	.__top .__txt p {
+		line-height: 24px;
+	}
+
+	/* Strzałki slidera — klasę swiper-button-disabled nadaje Swiper; nieaktywna strzałka = krycie 30% */
+	.__arrow.swiper-button-disabled {
+		opacity: 0.3;
+		cursor: default;
+	}
+}
+
+/* Nadpisania CSS Swipera (.swiper-slide { width: 100%; height: 100% }) — utility z warstwy Tailwind by przegrały */
+.events-swiper .swiper-wrapper {
+	align-items: stretch;
+}
+
+.events-swiper .swiper-slide {
+	height: auto;
+}
+
+/* Kafelek ze zdjęciem — Figma 320 × 345 px; napisy przyklejone do dołu
+   (Swiper nadaje .swiper-slide display: block, co zjada klasy flex z Blade) */
+.events-swiper .swiper-slide.__tile {
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	width: 320px;
+	max-width: 83%;
+	height: 345px;
+}
+
+/* Kafelek bez zdjęcia — szerokości procentowe spoza skali Tailwinda */
+.events-swiper .swiper-slide.__box {
+	width: 83%;
+
+	@media (min-width: 640px) {
+		width: 44%;
+	}
+
+	@media (min-width: 768px) {
+		width: 30%;
+	}
+
+	@media (min-width: 1024px) {
+		width: 23%;
+	}
+}
+
+/* Tło Figmy colors/bg-s-light (#F2EEE7 = --s-100) z odstępem sekcji 120 px — brak wariantu w SectionBackgrounds::choices().
+   Włączane klasą „is-cream” w polu „Dodatkowe klasy CSS”, żeby nie zmieniać innych stron z tym blokiem. */
+.b-events.is-cream:not([class*='section-']) {
+	background-color: var(--color-secondary-100);
+	padding: 120px 0;
+}

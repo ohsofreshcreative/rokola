@@ -3,11 +3,11 @@ use App\Walkers\DropdownWalker;
 use App\Walkers\MobileDropdownWalker;
 @endphp
 
-<header x-data="{ mobileOpen: false }" class="relative top-0 z-50 bg-transparent masthead fixed-top">
+<header x-data="{ mobileOpen: false }" class="l-header absolute inset-x-0 top-0 z-50 bg-transparent masthead fixed-top">
 
 	<!-- Desktop Header -->
 	<div class="items-center justify-between hidden h-full py-4 px-12 mx-auto lg:flex border-b border-primary-light/20">
-		<a class="brand shrink-0" href="{{ home_url('/') }}">
+		<a class="brand shrink-0 max-w-50" href="{{ home_url('/') }}">
 			@if ($logo)
 			<img src="{{ $logo['url'] }}" alt="{{ $logo['alt'] ?? 'Logo' }}" class="w-auto h-12">
 			@else
@@ -16,7 +16,7 @@ use App\Walkers\MobileDropdownWalker;
 		</a>
 		<div class="flex items-center gap-x-12">
 			@if (has_nav_menu('primary_navigation'))
-			<nav class="ml-6 lg:ml-auto nav-primary w-full" aria-label="{{ wp_get_nav_menu_name('primary_navigation') }}">
+			<nav class="ml-6 lg:ml-auto nav-primary w-full text-white"aria-label="{{ wp_get_nav_menu_name('primary_navigation') }}">
 				{!! wp_nav_menu([
 				'theme_location' => 'primary_navigation',
 				'menu_class' => 'nav flex gap-x-3 lg:gap-x-6 text-lg font-medium justify-center items-center',
@@ -26,17 +26,22 @@ use App\Walkers\MobileDropdownWalker;
 				]) !!}
 			</nav>
 			@endif
-			<div class="">
-				<a href="#" class="block w-full btn btn-secondary">
-					Kup bilet
-				</a>
+			<div class="flex items-center gap-4 shrink-0">
+				@if (!empty($footer_contact['phone']))
+				<x-button :href="'tel:' . preg_replace('/[^0-9+]/', '', $footer_contact['phone'])" variant="white">
+					{{ $footer_contact['phone'] }}
+				</x-button>
+				@endif
+				<x-button :href="home_url('/catering/')" variant="primary">
+					{{ __('Zapytaj o catering', 'sage') }}
+				</x-button>
 			</div>
 		</div>
 	</div>
 
 	<!-- Mobile Header Bar -->
 	<div class="flex items-center justify-between p-4 mobile-menu fixed-top lg:hidden">
-		<a class="brand shrink-0" href="{{ home_url('/') }}">
+		<a class="brand shrink-0 !max-w-50" href="{{ home_url('/') }}">
 			@if ($logo)
 			<img src="{{ $logo['url'] }}" alt="{{ $logo['alt'] ?? 'Logo' }}" class="w-auto h-12">
 			@else
@@ -74,7 +79,7 @@ use App\Walkers\MobileDropdownWalker;
 		aria-label="Menu mobilne">
 		<div class="p-4 relative z-10">
 			<div class="flex items-center justify-between mb-6">
-				<span class=""><a class="brand shrink-0" href="{{ home_url('/') }}"><img src="{{ $logo['url'] }}" alt="{{ $logo['alt'] ?? 'Logo' }}" class="w-auto h-12"></a></span>
+				<span class=""><a class="brand shrink-0" href="{{ home_url('/') }}"><img src="{{ $logo['url'] }}" alt="{{ $logo['alt'] ?? 'Logo' }}" class="w-auto h-12 !max-w-50 grayscale-100 invert"></a></span>
 				<button
 					@click="mobileOpen = false"
 					class="p-2 text-white rounded-md">
@@ -97,10 +102,15 @@ use App\Walkers\MobileDropdownWalker;
 			</nav>
 			@endif
 
-			<div class="mt-8">
-				<a href="#" class="block w-full btn btn-secondary">
-					Kup bilet
-				</a>
+			<div class="mt-8 flex flex-col gap-4">
+				@if (!empty($footer_contact['phone']))
+				<x-button :href="'tel:' . preg_replace('/[^0-9+]/', '', $footer_contact['phone'])" variant="white" class="w-full text-center">
+					{{ $footer_contact['phone'] }}
+				</x-button>
+				@endif
+				<x-button :href="home_url('/catering/')" variant="primary" class="w-full text-center">
+					{{ __('Zapytaj o catering', 'sage') }}
+				</x-button>
 			</div>
 
 		</div>

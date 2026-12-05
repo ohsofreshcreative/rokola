@@ -55,25 +55,19 @@ class Contact extends Block
 			->addText('mail', [
 				'label' => 'Adres e-mail',
 			])
-			->addText('hours', [
+			->addTextarea('hours', [
 				'label' => 'Godziny otwarcia',
+				'rows' => 2,
+				'new_lines' => 'br',
 			])
 			->addLink('button', [
 				'label' => 'Przycisk',
 				'return_format' => 'array',
 			])
-
-			->addRepeater('r_contact', [
-				'label' => 'Działy',
-				'layout' => 'table',
-				'min' => 0,
-				'max' => 6,
-				'button_label' => 'Dodaj dział',
+			->addText('shortcode', [
+				'label' => 'Formularz (shortcode)',
+				'instructions' => 'Shortcode formularza Contact Form 7. Ze zdjęciem: zdjęcie z godzinami otwarcia i formularz obok. Bez zdjęcia: dane w trzech kolumnach i formularz pod nimi.',
 			])
-			->addText('header', ['label' => 'Nazwa działu'])
-			->addText('phone', ['label' => 'Telefon'])
-			->addText('mail', ['label' => 'Adres e-mail'])
-			->endRepeater()
 
 			->endGroup()
 
@@ -123,11 +117,23 @@ class Contact extends Block
 
 	public function with(): array
 	{
-		$fields = [
-			'g_contact' => get_field('g_contact'),
-			'departments' => get_field('g_contact')['r_contact'] ?? [],
+		// Puste pola bloku uzupełniane danymi z Ustawień motywu → „Sekcja Kontakt”, żeby blok wyglądał wszędzie jak na stronie głównej
+		$g_contact = get_field('g_contact') ?: [];
+		$defaults = get_field('contact_defaults', 'option') ?: [];
 
-			'section_id' => get_field('section_id'),
+		foreach (['header', 'phone2', 'mail', 'hours', 'address', 'shortcode'] as $key) {
+			if (empty($g_contact[$key]) && !empty($defaults[$key])) {
+				$g_contact[$key] = $defaults[$key];
+			}
+		}
+
+		// Wariant z formularzem (strona główna) ma zawsze ciemne tło; wariant ze zdjęciem zachowuje wybrane tło
+		$formLayout = empty($g_contact['image']['ID']) && !empty($g_contact['shortcode']);
+
+		$fields = [
+			'g_contact' => $g_contact,
+
+			'section_id' => get_field('section_id') ?: 'kontakt',
 			'section_class' => get_field('section_class'),
 
 			'flip' => (bool) get_field('flip'),
@@ -135,7 +141,7 @@ class Contact extends Block
 			'nomt' => (bool) get_field('nomt'),
 			'gap' => (bool) get_field('gap'),
 
-			'background' => get_field('background') ?: 'none',
+			'background' => $formLayout ? 'section-dark' : (get_field('background') ?: 'none'),
 		];
 
 		$fields['sectionClass'] = SectionClasses::fromMap($fields, [

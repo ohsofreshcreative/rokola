@@ -35,13 +35,13 @@
 				<div class="__content order2">
 					<div data-gsap-element="accordion" class="accordion-wrapper grid">
 						@foreach ($r_accordion as $item)
-						<div class="accordion rounded-2xl bg-white border border-secondary h-max">
-							<input class="acc-check" type="radio" name="accordion-radio" id="check{{ $loop->index }}" {{ $loop->first ? 'checked' : '' }}>
-							<label class="accordion-label flex items-center justify-between !text-primary text-h7 gap-4" for="check{{ $loop->index }}">
+						<div class="accordion group w-full mb-4 overflow-hidden rounded-2xl bg-white border border-secondary h-max">
+							<input class="acc-check peer absolute opacity-0 -z-1" type="radio" name="accordion-radio" id="check{{ $loop->index }}" {{ $loop->first ? 'checked' : '' }}>
+							<label class="accordion-label flex items-center justify-between gap-4 p-4 mb-0 cursor-pointer !text-primary text-h7" for="check{{ $loop->index }}">
 								{{ $item['title'] }}
-								<x-icon.arrow-up class="__arrow text-secondary w-3 h-4" />
+								<x-icon.arrow-up class="__arrow text-secondary w-3 h-4 transition-transform duration-300 ease-in-out group-has-checked:rotate-180" />
 							</label>
-							<div class="accordion-content">
+							<div class="accordion-content max-h-0 overflow-hidden p-0 transition-all duration-300 peer-checked:max-h-300 peer-checked:px-4 peer-checked:pb-6">
 								{!! $item['text'] !!}
 							</div>
 						</div>

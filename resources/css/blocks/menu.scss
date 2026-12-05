@@ -1,0 +1,26 @@
+/* charsi:block slug=menu version=1 schema=1 sha=2fe797539d9328b1 */
+
+.b-menu {
+	.__panel {
+		/* .section-dark wybiela h2/p/li — panel jest jasny (bg-secondary), więc przywracamy kolory z Figmy */
+		ul,
+		li,
+		p {
+			color: inherit;
+		}
+
+		h2 {
+			color: var(--color-primary-800);
+		}
+	}
+
+	/* Figma 83406:20342: napis „MENU” czytany od dołu — brak utility writing-mode w Tailwind */
+	.__label {
+		writing-mode: vertical-rl;
+	}
+
+	/* Odwrotna kolejność: zdjęcie po lewej */
+	&.order-flip .__panel {
+		order: 2;
+	}
+}

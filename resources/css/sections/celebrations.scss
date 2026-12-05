@@ -1,0 +1,56 @@
+/* Kategoria uroczystości — resources/views/taxonomy-offer_category.blade.php (Figma 83406:21111).
+   Układ klasami w Blade; tu tylko przycisk, którego wariant „outline” ma w motywie inny kolor obrysu. */
+.l-celebrations {
+	/* Figma __button: obrys colors/bg-primary, tekst ciemny (#0D0D0D → token --body) */
+	.__btn {
+		border-color: var(--color-primary);
+		color: var(--color-body);
+
+		&:hover {
+			background-color: var(--color-primary);
+			border-color: var(--color-primary);
+			color: #fff;
+		}
+	}
+}
+
+/* Pojedyncza uroczystość — galeria-kolaż (Figma 83406:21285), resources/views/partials/content-single-offer.blade.php.
+   Siatka z obszarami nie da się zapisać standardowymi klasami Tailwinda, dlatego jest tutaj. */
+.s-offer-gallery .__collage {
+	.__photo {
+		aspect-ratio: 1;
+	}
+
+	/* Mobile: pierwsze zdjęcie na pełną szerokość, pozostałe po dwa w wierszu */
+	.__photo:first-child {
+		grid-column: span 2;
+		aspect-ratio: 680 / 624;
+	}
+
+	/* Desktop: kolumny 680 / 128 / 152 / 320 px (odstęp 32 px) i wiersze z makiety 1376 × 1152 px:
+	   duże poziome | dwa pionowe 408 px; szerokie 840 × 496 px | wysokie 504 × 640 px wchodzące pod rząd wyżej */
+	@media (min-width: 1024px) {
+		aspect-ratio: 1376 / 1152;
+		row-gap: 0;
+		grid-template-columns: 680fr 128fr 152fr 320fr;
+		grid-template-rows: 408fr 104fr 112fr 32fr 496fr;
+		grid-template-areas:
+			'a b b c'
+			'a . . .'
+			'a . e e'
+			'. . e e'
+			'd d e e';
+
+		.__photo,
+		.__photo:first-child {
+			grid-column: auto;
+			aspect-ratio: auto;
+		}
+
+		.__photo:nth-child(1) { grid-area: a; }
+		.__photo:nth-child(2) { grid-area: b; }
+		.__photo:nth-child(3) { grid-area: c; }
+		.__photo:nth-child(4) { grid-area: d; }
+		.__photo:nth-child(5) { grid-area: e; }
+	}
+}

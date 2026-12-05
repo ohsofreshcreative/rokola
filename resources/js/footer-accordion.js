@@ -5,7 +5,8 @@ document.addEventListener("DOMContentLoaded", function() {
     widgetTitle.addEventListener("click", function() {
       var widgetContainer = widgetTitle.parentElement; // Pobierz rodzica nagłówka
       var widgetMenu = widgetContainer.querySelector('.menu'); // Zlokalizuj menu w obrębie rodzica
-      
+      if (!widgetMenu) return; // widget bez menu (np. tekstowy „Godziny otwarcia”)
+
       // Sprawdź, czy bieżące menu jest otwarte
       var isOpen = widgetContainer.classList.contains('open');
       

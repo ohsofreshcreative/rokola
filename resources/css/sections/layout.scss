@@ -1,0 +1,49 @@
+/* charsi:block slug=layout version=1 schema=1 sha=d5ccd1f0821700cb */
+/* Nagłówek i stopka: tylko dekoracje i stany — kolory dziedziczone z tokenów sekcji. */
+/* Tokeny section-* niosą też odstęp sekcji treści; w nagłówku, stopce i panelach menu bierzemy samo tło. */
+.l-header,
+.l-footer,
+.l-nav__sub,
+.l-mobile__panel {
+	&[class*='section-'] {
+		padding-block: 0;
+	}
+}
+
+.l-header,
+.l-footer {
+	a {
+		text-decoration: none;
+	}
+
+	a:hover,
+	.is-active > a,
+	.is-active > span > a,
+	.is-active > div > a,
+	[aria-current='page'] {
+		text-decoration: underline;
+		text-underline-offset: 0.3em;
+	}
+
+	:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+}
+
+.l-nav__toggle svg,
+.l-mobile [aria-expanded] > svg {
+	transition: transform 0.15s ease;
+}
+
+.l-nav__toggle[aria-expanded='true'] svg,
+.l-mobile__item [aria-expanded='true'] > svg {
+	transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.l-nav__toggle svg,
+	.l-mobile [aria-expanded] > svg {
+		transition: none;
+	}
+}

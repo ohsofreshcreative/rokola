@@ -17,6 +17,8 @@ class PageFooter extends Field
 
 		$pageFooter
 			->setLocation('post_type', '==', 'page')
+			->or('post_type', '==', 'offer')
+			->or('taxonomy', '==', 'offer_category')
 			->addTrueFalse('no_footer_margin', [
 				'label' => 'Brak marginesu footera',
 				'ui' => 1,
