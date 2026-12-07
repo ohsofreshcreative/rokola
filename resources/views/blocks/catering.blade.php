@@ -13,7 +13,7 @@
 	x-data="cateringConfigurator(@js($categories))"
 	x-on:wpcf7mailsent="reset()">
 
-	<div x-ref="top" class="__card relative overflow-hidden mx-auto w-full max-w-356 bg-primary-800 text-white px-6 py-16 md:pt-26 md:pb-18 mt-20">
+	<div x-ref="top" class="__card relative overflow-clip mx-auto w-full max-w-356 bg-primary-800 text-white px-6 py-16 md:pt-26 md:pb-18 mt-20">
 		<img class="__ornament absolute top-20 left-16 w-122 max-w-none h-auto -translate-1/2 -rotate-45 pointer-events-none" src="{{ get_template_directory_uri() }}/resources/images/contact-ornament.svg" alt="" aria-hidden="true">
 		<img class="__ornament absolute top-20 right-16 w-122 max-w-none h-auto translate-x-1/2 -translate-y-1/2 rotate-45 pointer-events-none" src="{{ get_template_directory_uri() }}/resources/images/contact-ornament.svg" alt="" aria-hidden="true">
 
@@ -79,7 +79,7 @@
 						@endforelse
 					</div>
 
-					<aside class="__summary shrink-0 flex flex-col gap-6 w-full lg:w-80 bg-white text-main p-6" aria-live="polite">
+					<aside class="__summary shrink-0 flex flex-col gap-6 w-full lg:w-80 lg:sticky lg:top-28 bg-white text-main p-6" aria-live="polite">
 						<h2 class="text-h4 text-main">{{ __('Podsumowanie', 'sage') }}</h2>
 
 						<p x-show="!lines.length" class="text-main">{{ __('Nie wybrano jeszcze żadnych pozycji.', 'sage') }}</p>
