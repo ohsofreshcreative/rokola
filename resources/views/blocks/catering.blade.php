@@ -28,11 +28,11 @@
 				<div x-show="step === 1" class="__step flex flex-col lg:flex-row lg:items-start gap-8">
 					<div class="__categories flex-1 flex flex-col gap-6">
 						@forelse ($categories as $c => $category)
-						<div class="__category border border-white/70">
+						<div class="__category border border-white/70 scroll-mt-28">
 							<button
 								type="button"
 								class="__toggle w-full flex items-center justify-between gap-4 p-6 text-xl text-left text-white cursor-pointer"
-								x-on:click="toggle({{ $c }})"
+								x-on:click="toggle({{ $c }}, $el.closest('.__category'))"
 								x-bind:aria-expanded="(open === {{ $c }}).toString()"
 								aria-controls="catering-category-{{ $c }}">
 								<span>{{ $category['name'] }}</span>

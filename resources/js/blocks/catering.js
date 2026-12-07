@@ -38,8 +38,13 @@ Alpine.data('cateringConfigurator', (categories = []) => {
       return this.lines.reduce((sum, line) => sum + line.qty * line.price, 0);
     },
 
-    toggle(index) {
+    // Po rozwinięciu przewijamy do góry kategorii — gdy wyżej zwija się dłuższa, rozwinięta uciekałaby poza ekran
+    toggle(index, el) {
       this.open = this.open === index ? null : index;
+
+      if (this.open === index && el) {
+        this.$nextTick(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      }
     },
 
     // Poniżej minimum (np. 5 porcji) nie da się zamówić: + skacze z 0 do minimum, − z minimum do 0

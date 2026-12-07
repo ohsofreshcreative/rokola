@@ -33,7 +33,7 @@
     "src": "editor.deps.json"
   },
   "resources/css/app.css": {
-    "file": "assets/app-CWGYLsfq.css",
+    "file": "assets/app-BLTGjRn-.css",
     "name": "app",
     "names": [
       "app.css"
@@ -51,7 +51,7 @@
     ]
   },
   "resources/css/editor.css": {
-    "file": "assets/editor-Bo-DJLyd.css",
+    "file": "assets/editor-0qPkS1FE.css",
     "name": "editor",
     "names": [
       "editor.css"
@@ -97,7 +97,7 @@
     "src": "resources/images/pointer.svg"
   },
   "resources/js/app.js": {
-    "file": "assets/app-DE0AtmZp.js",
+    "file": "assets/app-BkyhnMhD.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
